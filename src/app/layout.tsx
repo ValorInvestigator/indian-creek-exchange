@@ -205,6 +205,14 @@ gtag('js', new Date());
 gtag('config', 'AW-17995024889');`,
           }}
         />
+        {/* Google Ads call conversion tracking (dynamic number swap) */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `gtag('config', 'AW-17995024889/i_5NCITcsd4cEPmT2YRD', {
+  'phone_conversion_number': '(541) 805-1190'
+});`,
+          }}
+        />
       </head>
       <body className="antialiased font-[family-name:var(--font-body)] text-charcoal bg-offwhite min-h-screen flex flex-col">
         {GTM_ID && (
