@@ -1,14 +1,6 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
-
-// Use an array of supported locations to statically generate these pages at build time
-const locations = [
-    { slug: "la-grande", name: "La Grande", region: "the Grande Ronde Valley", keywords: "cedar fencing supply La Grande, cedar lumber La Grande, deck boards La Grande OR" },
-    { slug: "elgin", name: "Elgin", region: "Eastern Oregon", keywords: "lumber yard Elgin OR, Elgin cedar lumber, local mill Elgin" },
-    { slug: "enterprise", name: "Enterprise", region: "Wallowa County", keywords: "Enterprise OR lumber, cedar supply Enterprise, cabin materials Enterprise" },
-    { slug: "wallowas", name: "The Wallowas", region: "the Wallowa Mountains", keywords: "custom milling Wallowa Mountains, cabin builds Wallowas, timber framing Wallowa Lake" },
-    { slug: "pendleton", name: "Pendleton", region: "Umatilla County", keywords: "Pendleton OR lumber, cedar fencing Pendleton, deck packages Pendleton" },
-];
+import { locations } from '@/lib/locations';
 
 export function generateStaticParams() {
     return locations.map((loc) => ({

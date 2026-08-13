@@ -1,27 +1,24 @@
 import { Resend } from "resend";
 import { NextResponse } from "next/server";
+import { sanitize, isBotSubmission, rateLimit, clientIp } from "@/lib/form-security";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
-
-/** Escape HTML entities to prevent XSS in email content */
-function escapeHtml(str: string): string {
-  return str
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
-}
-
-/** Trim and sanitize a string input */
-function sanitize(val: unknown, maxLength = 500): string {
-  if (typeof val !== "string") return "";
-  return escapeHtml(val.trim().slice(0, maxLength));
-}
 
 export async function POST(req: Request) {
   try {
     const body = await req.json();
+
+    // Silently accept bot submissions so no conversion fires and no email sends.
+    if (isBotSubmission(body)) {
+      return NextResponse.json({ success: true });
+    }
+
+    if (!rateLimit(clientIp(req))) {
+      return NextResponse.json(
+        { error: "Too many requests. Please call us at (541) 805-1190." },
+        { status: 429 }
+      );
+    }
 
     // Server-side validation
     const name = sanitize(body.name, 100);

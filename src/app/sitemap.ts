@@ -1,9 +1,20 @@
 import type { MetadataRoute } from "next";
+import { locations } from "@/lib/locations";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://www.indian-creek-exchange.com";
 
+  // Local-intent landing pages -- these are ad destinations for city-modified
+  // searches ("fence and lumber baker city"), so they need to be indexed.
+  const locationPages: MetadataRoute.Sitemap = locations.map((loc) => ({
+    url: `${baseUrl}/locations/${loc.slug}`,
+    lastModified: new Date(),
+    changeFrequency: "monthly" as const,
+    priority: 0.8,
+  }));
+
   return [
+    ...locationPages,
     {
       url: baseUrl,
       lastModified: new Date(),

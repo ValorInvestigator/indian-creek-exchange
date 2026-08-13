@@ -3,6 +3,7 @@
 import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
+import { fireLeadConversion } from "@/lib/conversions";
 
 // Full product catalog for search
 const allProducts = [
@@ -61,18 +62,13 @@ export default function SpecialtyOrdersPage() {
       delivery: (form.elements.namedItem("delivery") as HTMLInputElement).value,
       timeline: (form.elements.namedItem("timeline") as HTMLInputElement).value,
       notes: (form.elements.namedItem("notes") as HTMLTextAreaElement).value,
+      website: (form.elements.namedItem("website") as HTMLInputElement).value,
     };
     try {
       const res = await fetch("/api/specialty", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
       if (res.ok) {
-          // Fire Google Ads conversion event
-          if (typeof window !== 'undefined') {
-            (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag?.('event', 'conversion', {
-              send_to: 'AW-17995024889/G9xiCI3Pm4McEPmT2YRD',
-              value: 1.0,
-              currency: 'USD',
-            });
-          }
+          // Fire Google Ads conversion with enhanced-conversions user data
+          fireLeadConversion({ email: data.email, phone: data.phone });
           setSubmitted(true);
         } else { setError("Something went wrong. Call us at (541) 805-1190."); }
     } catch { setError("Something went wrong. Call us at (541) 805-1190."); }
@@ -320,6 +316,17 @@ export default function SpecialtyOrdersPage() {
                     {!sending && <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>}
                   </motion.button>
 
+                  {/* Honeypot: off-screen, never seen or tabbed to by humans; bots fill it.
+                      Last child so space-y-6 puts its margin here, not on a visible field.
+                      Checked server-side in src/lib/form-security.ts */}
+                  <input
+                    type="text"
+                    name="website"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    aria-hidden="true"
+                    className="absolute left-[-9999px] top-0 w-px h-px opacity-0"
+                  />
                   </form>
               </motion.div>
             )}
