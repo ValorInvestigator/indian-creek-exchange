@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { locations } from "@/lib/locations";
+import GoogleReviewsStrip from "@/components/reviews/GoogleReviewsStrip";
 
 const SITE_URL = "https://www.indian-creek-exchange.com";
 
@@ -80,7 +81,10 @@ export default function AboutPage() {
       </section>
 
       {/* The Story */}
-      <section className="py-16 bg-white border-b border-gray-200">
+      <section
+        id="our-story"
+        className="scroll-mt-32 py-16 bg-white border-b border-gray-200"
+      >
         <div className="max-w-4xl mx-auto px-4">
           <h2 className="font-[family-name:var(--font-heading)] text-3xl sm:text-4xl font-bold text-charcoal uppercase tracking-wide mb-6">
             The Supply Chain That Changed Everything
@@ -129,11 +133,27 @@ export default function AboutPage() {
               </div>
             </div>
           </figure>
+
+          {/* Authentic Elgin Grand Opening Photo */}
+          <figure className="mt-8 rounded-xl overflow-hidden shadow-md border border-gray-200 bg-offwhite">
+            <Image
+              src="/images/gallery/fb-05.jpg"
+              alt="Indian Creek Exchange Grand Opening ribbon-cutting ceremony at 810 Inkwood St, Elgin, Oregon"
+              width={1600}
+              height={900}
+              sizes="(max-width: 1024px) 100vw, 896px"
+              className="w-full h-auto block"
+            />
+            <figcaption className="px-5 py-3.5 text-sm font-medium text-charcoal border-t border-gray-200 bg-wood-50">
+              Indian Creek Exchange Grand Opening at 810 Inkwood St, Elgin,
+              Oregon
+            </figcaption>
+          </figure>
         </div>
       </section>
 
       {/* How It Works */}
-      <section className="py-16 bg-offwhite">
+      <section id="how-it-works" className="scroll-mt-32 py-16 bg-offwhite">
         <div className="max-w-7xl mx-auto px-4">
           <div className="text-center mb-12">
             <h2 className="font-[family-name:var(--font-heading)] text-3xl sm:text-4xl font-bold text-charcoal uppercase tracking-wide">
@@ -206,7 +226,7 @@ export default function AboutPage() {
       {/* Service Area & Yard Overview */}
       <section
         id="service-area"
-        className="py-16 bg-white border-t border-gray-200"
+        className="scroll-mt-32 py-16 bg-white border-t border-gray-200"
       >
         <div className="max-w-5xl mx-auto px-4">
           <h2 className="font-[family-name:var(--font-heading)] text-3xl sm:text-4xl font-bold text-charcoal uppercase tracking-wide mb-4">
@@ -223,7 +243,7 @@ export default function AboutPage() {
           <div className="mb-10">
             <Image
               src="/images/maps/service-area-map.webp"
-              alt="Indian Creek Exchange service area and delivery radius map from Elgin, OR covering La Grande, Enterprise, the Wallowas, Baker City, Pendleton, Walla Walla, and Tri-Cities"
+              alt="Indian Creek Exchange service area and delivery radius map from Elgin, OR covering La Grande, Enterprise, The Wallowas, Baker City, Pendleton, Walla Walla, and Tri-Cities"
               width={1600}
               height={900}
               sizes="(max-width: 1024px) 100vw, 1024px"
@@ -264,8 +284,8 @@ export default function AboutPage() {
             We also regularly supply nearby communities including Imbler,
             Summerville, Cove, Island City, Union, Joseph, Wallowa, Lostine,
             Haines, Halfway, Hermiston, Milton-Freewater, and College Place.
-            Building a cabin in the Wallowas or framing a custom deck across the
-            Blue Mountains? Pick up directly at our Elgin yard with forklift
+            Building a cabin in the Wallowas or building a custom deck across
+            the Blue Mountains? Pick up directly at our Elgin yard with forklift
             loading, or let us coordinate flatbed delivery straight to your job
             site.
           </p>
@@ -288,6 +308,9 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
+
+      {/* Local Trust & Google Reviews Strip */}
+      <GoogleReviewsStrip compact />
 
       {/* CTA */}
       <section className="py-16 bg-forest-800 text-center">

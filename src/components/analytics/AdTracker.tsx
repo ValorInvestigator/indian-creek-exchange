@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import {
   persistAttributionFromUrl,
@@ -9,10 +9,15 @@ import {
 
 export default function AdTracker() {
   const pathname = usePathname();
+  const hasMountedRef = useRef(false);
 
   useEffect(() => {
     persistAttributionFromUrl();
-    refreshCallConversionSwap();
+    if (hasMountedRef.current) {
+      refreshCallConversionSwap();
+    } else {
+      hasMountedRef.current = true;
+    }
   }, [pathname]);
 
   return null;

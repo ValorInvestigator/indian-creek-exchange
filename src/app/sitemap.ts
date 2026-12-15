@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { locations } from "@/lib/locations";
 
-const LAST_MODIFIED = new Date("2026-12-14");
+const LAST_MODIFIED = new Date("2026-12-15");
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://www.indian-creek-exchange.com";
@@ -37,6 +37,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: LAST_MODIFIED,
       changeFrequency: "monthly",
       priority: 0.8,
+    },
+    {
+      url: `${baseUrl}/visualizer`,
+      lastModified: LAST_MODIFIED,
+      changeFrequency: "monthly",
+      priority: 0.7,
     },
     {
       url: `${baseUrl}/gallery`,

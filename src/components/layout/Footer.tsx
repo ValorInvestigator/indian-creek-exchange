@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { locations } from "@/lib/locations";
+import { CookiePreferencesButton } from "@/components/ui/CookieConsent";
 
 const productLinks = [
   { name: "Cedar Lumber & Timbers", href: "/products#lumber" },
@@ -18,6 +19,7 @@ const estimatorLinks = [
 ];
 
 const quickLinks = [
+  { name: "AI Cedar Visualizer", href: "/visualizer" },
   { name: "Spec Sheets & Guides", href: "/resources" },
   { name: "Project Gallery", href: "/gallery" },
   { name: "About Us", href: "/about" },
@@ -67,7 +69,7 @@ export default function Footer() {
           </ul>
         </div>
 
-        {/* Estimators & Resources */}
+        {/* Estimators & Helpful Tools */}
         <div>
           <h4 className="font-[family-name:var(--font-heading)] text-sm font-bold tracking-wider uppercase mb-4 text-amber-400">
             Estimators
@@ -163,7 +165,7 @@ export default function Footer() {
             &copy; {new Date().getFullYear()} Indian Creek Exchange. All rights
             reserved.
           </p>
-          <div className="flex items-center gap-5">
+          <div className="flex flex-wrap items-center justify-center gap-5">
             <Link
               href="/privacy"
               className="hover:text-white transition-colors underline-offset-4 hover:underline"
@@ -176,6 +178,7 @@ export default function Footer() {
             >
               Terms of Service
             </Link>
+            <CookiePreferencesButton />
           </div>
         </div>
       </div>

@@ -8,6 +8,7 @@ import {
   saveEstimatorDraft,
   TRACKED_PHONE_NUMBER,
 } from "@/lib/conversions";
+import DeliveryPlannerCard from "@/components/ui/DeliveryPlannerCard";
 
 type TabId = "deck" | "fence" | "siding" | "board";
 
@@ -176,6 +177,8 @@ function EstimateResults({
   notes,
   alerts = [],
   resultsId,
+  disabled = false,
+  disabledReason,
 }: {
   title: string;
   specs: string[];
@@ -184,11 +187,14 @@ function EstimateResults({
   notes: string[];
   alerts?: AlertNotice[];
   resultsId: string;
+  disabled?: boolean;
+  disabledReason?: string;
 }) {
   const router = useRouter();
   const grouped = groupMaterials(items);
 
   function handleSendToQuote() {
+    if (disabled) return;
     const summary = formatSummaryForQuote(title, specs, items);
     saveEstimatorDraft({
       projectType,
@@ -305,32 +311,40 @@ function EstimateResults({
         </ul>
       </div>
 
-      <div className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 no-print print:hidden">
-        <button
-          type="button"
-          onClick={handleSendToQuote}
-          className="inline-flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-400 text-forest-900 font-bold px-7 py-4 rounded-lg text-sm uppercase tracking-wider transition-colors shadow-sm cursor-pointer"
-        >
-          <span>Get a Quote for These Materials</span>
-          <ArrowRightIcon />
-        </button>
-        <button
-          type="button"
-          onClick={() => window.print()}
-          className="inline-flex items-center justify-center gap-2 border-2 border-forest-700 text-forest-800 hover:bg-forest-50 font-bold px-5 py-3.5 rounded-lg text-sm uppercase tracking-wider transition-colors cursor-pointer"
-        >
-          <PrinterIcon />
-          <span>Print Material List</span>
-        </button>
-        <span className="sm:ml-auto text-center text-sm font-medium text-gray-600 py-2">
-          Questions? Call{" "}
-          <a
-            href="tel:+15418051190"
-            className="font-bold text-forest-800 hover:text-amber-700 transition-colors"
+      <div className="mt-8 space-y-2 no-print print:hidden">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <button
+            type="button"
+            onClick={handleSendToQuote}
+            disabled={disabled}
+            className="inline-flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-forest-900 font-bold px-7 py-4 rounded-lg text-sm uppercase tracking-wider transition-colors shadow-sm cursor-pointer disabled:cursor-not-allowed"
           >
-            {TRACKED_PHONE_NUMBER}
-          </a>
-        </span>
+            <span>Request Quote With This Material List</span>
+            <ArrowRightIcon />
+          </button>
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="inline-flex items-center justify-center gap-2 border-2 border-forest-700 text-forest-800 hover:bg-forest-50 font-bold px-5 py-3.5 rounded-lg text-sm uppercase tracking-wider transition-colors cursor-pointer"
+          >
+            <PrinterIcon />
+            <span>Print Material List</span>
+          </button>
+          <span className="sm:ml-auto text-center text-sm font-medium text-gray-600 py-2">
+            Questions? Call{" "}
+            <a
+              href="tel:+15418051190"
+              className="font-bold text-forest-800 hover:text-amber-700 transition-colors"
+            >
+              {TRACKED_PHONE_NUMBER}
+            </a>
+          </span>
+        </div>
+        {disabled && disabledReason && (
+          <p role="status" className="text-xs font-semibold text-amber-800">
+            {disabledReason}
+          </p>
+        )}
       </div>
     </div>
   );
@@ -363,30 +377,36 @@ function DeckEstimator() {
     ? Math.ceil(safeWidth)
     : Math.ceil(safeWidth * 2);
 
-  // Drop beams: 4x10 WRC running parallel to house (1 row attached, 2 rows freestanding)
-  const beamRows = attachedToHouse ? 1 : 2;
+  // Drop beams: 4x10 WRC running parallel to house (dynamic rows based on depth, max ~10 ft span)
+  const beamRows = attachedToHouse
+    ? Math.max(1, Math.ceil(safeDepth / 10))
+    : Math.max(2, Math.ceil(safeDepth / 10) + 1);
   const beamLF = Math.ceil(safeWidth * beamRows * 1.1);
 
   // Posts: 6x6 spaced max 8 ft along each beam row
   const postsPerRow = Math.ceil(safeWidth / 8) + 1;
   const totalPosts = postsPerRow * beamRows;
 
-  // Post length accounts for 36" (3 ft) Eastern Oregon frost depth, rounded to standard stock
-  const requiredPostFt = safeDeckHeight + 3;
+  // Above-grade pier-mounted post height (matches concrete pier + post-base bracket anatomy)
+  const requiredPostFt = Math.max(2, safeDeckHeight);
   const standardLengths = [8, 10, 12, 14, 16];
   const matchedPostLength = standardLengths.find((len) => len >= requiredPostFt);
   const postLengthLabel = matchedPostLength
-    ? `${matchedPostLength} ft each`
+    ? `${matchedPostLength} ft stock (cut to ~${requiredPostFt} ft)`
     : `${Math.ceil(requiredPostFt)} ft custom — call mill`;
 
   // Hardware & concrete
-  const joistHangers = attachedToHouse ? joistCount : joistCount * 2;
+  // Joists sit on top of drop beams (fastened with hurricane ties); ledger-attached decks add ledger hangers
+  const joistHangers = attachedToHouse ? joistCount : 0;
+  const hurricaneTies = joistCount * beamRows;
   const postBeamBrackets = totalPosts;
   const postBases = totalPosts;
   const deckScrewCount = Math.ceil(sqft * 3.5);
   const deckScrewBoxes = Math.ceil(deckScrewCount / 350);
-  const structuralScrews = Math.ceil(joistHangers * 10 + postBeamBrackets * 8);
-  const concreteBags = totalPosts * 3; // 3 x 80lb bags per 36" frost footing
+  const structuralScrews = Math.ceil(
+    joistHangers * 10 + hurricaneTies * 8 + postBeamBrackets * 8 + postBases * 6
+  );
+  const concreteBags = totalPosts * 4; // 4 x 80lb bags per 12" x 36" frost-depth pier footing
 
   const items: MaterialItem[] = [
     {
@@ -431,14 +451,14 @@ function DeckEstimator() {
       quantity: beamLF,
       unit: "linear ft",
       category: "Lumber & Decking",
-      detail: `${beamRows} beam ${beamRows === 1 ? "row" : "rows"} parallel to house (+ 10% waste)`,
+      detail: `${beamRows} beam ${beamRows === 1 ? "row" : "rows"} parallel to house sized for ${safeDepth} ft depth (+ 10% waste)`,
     },
     {
       name: `6×6 Posts (${postLengthLabel})`,
       quantity: totalPosts,
       unit: "posts",
       category: "Lumber & Decking",
-      detail: `Includes 36" Eastern Oregon frost footing depth (${safeDeckHeight} ft deck height + 3 ft)`,
+      detail: `Above-grade pier-mounted posts (${postsPerRow} per row × ${beamRows} ${beamRows === 1 ? "row" : "rows"}) — set on post base brackets, not direct-buried`,
     },
     ...(attachedToHouse
       ? [
@@ -456,11 +476,23 @@ function DeckEstimator() {
           },
         ]
       : []),
+    ...(attachedToHouse
+      ? [
+          {
+            name: "2×8 Joist Hangers (ledger attachment)",
+            quantity: joistHangers,
+            unit: "hangers",
+            category: "Hardware & Fasteners",
+            detail: "1 hanger per joist along the house ledger board",
+          },
+        ]
+      : []),
     {
-      name: "2×8 Joist Hangers",
-      quantity: joistHangers,
-      unit: "hangers",
+      name: "Hurricane Ties (Seismic / Uplift Clips)",
+      quantity: hurricaneTies,
+      unit: "ties",
       category: "Hardware & Fasteners",
+      detail: `${joistCount} joists × ${beamRows} drop ${beamRows === 1 ? "beam" : "beams"} (fastens joists bearing over drop beams)`,
     },
     {
       name: "Post-to-Beam Saddle Brackets (6×6 to 4×10)",
@@ -469,7 +501,7 @@ function DeckEstimator() {
       category: "Hardware & Fasteners",
     },
     {
-      name: "6×6 Post Base Brackets (concrete pier mounts)",
+      name: "6×6 Post Base Brackets (above-grade concrete pier mounts)",
       quantity: postBases,
       unit: "brackets",
       category: "Hardware & Fasteners",
@@ -492,7 +524,7 @@ function DeckEstimator() {
       quantity: concreteBags,
       unit: "bags",
       category: "Concrete & Footings",
-      detail: "3 bags per post for 36\" frost-depth footings",
+      detail: "4 bags per 12\" × 36\" frost-depth concrete pier footing",
     },
   ];
 
@@ -502,6 +534,13 @@ function DeckEstimator() {
       tone: "amber",
       title: `Building Code & Guardrail Notice (Deck Height: ${safeDeckHeight} ft / ${Math.round(safeDeckHeight * 12)}")`,
       body: `Decks 30" (2.5 ft) or higher off grade typically require an Oregon / county building permit, 36"–42" tall guardrails (max 4" baluster spacing), and 2×12 stair stringers. Add guardrail posts, pickets, and stair treads to your quote notes so our Elgin yard can price them together.`,
+    });
+  }
+  if (safeDepth > 12) {
+    alerts.push({
+      tone: "amber",
+      title: `Multi-Beam Span Sizing (${beamRows} Drop Beam Rows for ${safeDepth} ft Depth)`,
+      body: `Because #2 cedar joists have limited clear spans under Eastern Oregon and Wallowa snow loads, this estimate adds ${beamRows} drop beam rows. Confirm exact beam spacing and joist sizing with your county building department before pouring piers.`,
     });
   }
   if (attachedToHouse) {
@@ -624,8 +663,8 @@ function DeckEstimator() {
                 <strong className="block text-charcoal">Attached to house</strong>
                 <span className="text-xs text-gray-500">
                   {attachedToHouse
-                    ? "Includes ledger, flashing & 1 drop beam"
-                    : "Freestanding: 2 drop beams & 2 rim joists"}
+                    ? `Includes ledger, flashing & ${beamRows} drop ${beamRows === 1 ? "beam" : "beams"}`
+                    : `Freestanding: ${beamRows} drop beams & 2 rim joists`}
                 </span>
               </span>
             </label>
@@ -661,7 +700,7 @@ function DeckEstimator() {
         <div className="bg-white rounded-lg border border-gray-200 p-3 sm:p-4">
           <Image
             src="/images/diagrams/deck-anatomy.webp"
-            alt="Cedar deck anatomy diagram showing width parallel to house, depth out from house, ledger and flashing, 2x8 joists at 16 inches on center, 4x10 cedar drop beam, 6x6 posts with concrete footings, and 5/4x6 cedar decking"
+            alt="Cedar deck anatomy diagram showing width parallel to house, depth out from house, ledger and flashing, 2x8 joists at 16 inches on center, 4x10 cedar drop beam, 6x6 posts on above-grade concrete pier post bases, and 5/4x6 cedar decking"
             width={1600}
             height={900}
             sizes="(max-width: 1024px) 100vw, 960px"
@@ -676,17 +715,17 @@ function DeckEstimator() {
         specs={[
           `${sqft.toLocaleString("en-US")} sq ft`,
           `${safeDeckHeight} ft elevation`,
-          `16" O.C. joists`,
-          `${totalPosts} footings @ 36" frost depth`,
+          `${beamRows} drop ${beamRows === 1 ? "beam" : "beams"}`,
+          `${totalPosts} piers @ 36" frost depth`,
         ]}
         items={items}
         projectType="Cedar Decking"
         alerts={alerts}
         notes={[
           "Lumber and 5/4×6 cedar decking quantities include a 10% cutting and trim waste allowance.",
-          "Post lengths include 36\" below grade for Eastern Oregon frost footings. Check Union, Wallowa, or your local county building department for span tables and snow-load requirements.",
+          "Concrete pier footings extend 36\" below grade for Eastern Oregon frost protection; 6×6 posts mount above grade on metal post base brackets rather than direct soil burial. Check Union, Wallowa, or your local county building department for span tables and snow-load requirements.",
           "Guardrails, balusters, and 2×12 stair stringers are project-specific — mention your stair count and railing sides when requesting a quote.",
-          `All Western Red Cedar decking, 4×10 beams, and cedar deck framing lumber are priced mill-direct from our Elgin yard at 810 Inkwood St. Call ${TRACKED_PHONE_NUMBER} for current stock lengths.`,
+          `All Western Red Cedar decking, 4×10 beams, and cedar deck lumber are priced mill-direct from our Elgin yard at 810 Inkwood St. Call ${TRACKED_PHONE_NUMBER} for current stock lengths.`,
         ]}
       />
     </div>
@@ -701,7 +740,11 @@ function FenceEstimator() {
   const [picketGap, setPicketGap] = useState<"tight" | "quarter">("tight");
 
   const safeLength = parseClamped(lengthInput, 8, 2000, 100);
-  const safeGates = Math.round(parseClamped(gatesInput, 0, 10, 0));
+  const maxGates = Math.min(10, Math.max(1, Math.floor(safeLength / 10)));
+  const safeGates = Math.min(
+    maxGates,
+    Math.round(parseClamped(gatesInput, 0, maxGates, 0))
+  );
 
   function handleStyleChange(nextStyle: "privacy" | "ranch") {
     setStyle(nextStyle);
@@ -719,16 +762,19 @@ function FenceEstimator() {
   if (style === "privacy") {
     const sections = Math.ceil(safeLength / 8);
     const posts = sections + 1 + safeGates;
-    const postLengthFt = height + 2;
+    // 8 ft privacy fence needs 12 ft posts for 1/3 burial (32-36" Eastern Oregon frost depth)
+    const postLengthFt = height >= 8 ? 12 : height + 2;
     const railsPerSection = height >= 6 ? 3 : 2;
-    const rails = sections * railsPerSection;
+    const baseRails = sections * railsPerSection;
+    const rails = Math.ceil(baseRails * 1.1);
     const effectivePicketIn = picketGap === "quarter" ? 5.75 : 5.5;
     const pickets = Math.ceil(safeLength * (12 / effectivePicketIn) * 1.1);
-    const railBrackets = sections * railsPerSection * 2;
+    const railBrackets = baseRails * 2;
     const postCaps = posts;
     const picketScrews = pickets * railsPerSection * 2;
     const screwBoxes = Math.ceil(picketScrews / 500);
-    const concreteBags = posts * 2;
+    const concreteBagsPerPost = height >= 8 ? 3 : 2;
+    const concreteBags = posts * concreteBagsPerPost;
 
     items = [
       {
@@ -737,16 +783,18 @@ function FenceEstimator() {
         unit: "posts",
         category: "Lumber & Fencing",
         detail:
-          safeGates > 0
-            ? `8 ft spacing (${sections + 1} line/corner posts + ${safeGates} extra gate hinge/latch ${safeGates === 1 ? "post" : "posts"})`
-            : `Spaced 8 ft O.C. for ${sections} sections`,
+          height >= 8
+            ? `12 ft posts for 32–36" frost/wind-load burial (${sections + 1} line/corner posts${safeGates > 0 ? ` + ${safeGates} gate ${safeGates === 1 ? "post" : "posts"}` : ""})`
+            : safeGates > 0
+              ? `8 ft spacing (${sections + 1} line/corner posts + ${safeGates} extra gate hinge/latch ${safeGates === 1 ? "post" : "posts"})`
+              : `Spaced 8 ft O.C. for ${sections} sections`,
       },
       {
         name: "2×4 Cedar Horizontal Rails (8 ft)",
         quantity: rails,
         unit: "rails",
         category: "Lumber & Fencing",
-        detail: `${railsPerSection} horizontal rails per 8 ft section`,
+        detail: `${railsPerSection} horizontal rails per 8 ft section + 10% cut/grade waste`,
       },
       {
         name: `1×6 or 5/4×6 Cedar Pickets (${height} ft)`,
@@ -760,7 +808,7 @@ function FenceEstimator() {
         quantity: railBrackets,
         unit: "brackets",
         category: "Hardware & Fasteners",
-        detail: "2 brackets per rail (1 at each post)",
+        detail: "2 brackets per rail span (1 at each post)",
       },
       {
         name: "Cedar or Metal Post Caps (4×4)",
@@ -790,20 +838,23 @@ function FenceEstimator() {
         quantity: concreteBags,
         unit: "bags",
         category: "Concrete & Footings",
-        detail: "2 × 80 lb bags per post hole",
+        detail: `${concreteBagsPerPost} × 80 lb bags per post hole${height >= 8 ? ' (32–36" frost depth)' : ""}`,
       },
     ];
 
     specs = [
       `${safeLength} linear ft`,
       `${height} ft Privacy`,
+      `${postLengthFt} ft posts`,
       `${railsPerSection} rails/section`,
       safeGates > 0 ? `${safeGates} ${safeGates === 1 ? "gate" : "gates"}` : "No gates",
     ];
 
     fenceNotes = [
-      "Picket count uses actual 5.5\" width of 1×6 / 5/4×6 cedar pickets and includes a 10% waste allowance for cuts and grade sorting.",
-      "6 ft and 8 ft privacy fences use 3 horizontal 2×4 cedar rails per section to prevent picket cupping and wind sag — matching our Elgin fence building guide.",
+      "Picket and horizontal rail counts include a 10% waste allowance for cuts, end-trimming, and grade sorting (5.5\" actual width on 1×6 / 5/4×6 pickets).",
+      height >= 8
+        ? "8 ft privacy fences specify 12 ft posts so 32–36\" (one-third of total post depth) sits below Eastern Oregon frost lines to resist canyon winds."
+        : "6 ft and 8 ft privacy fences use 3 horizontal 2×4 cedar rails per section to prevent picket cupping and wind sag — matching our Elgin fence building guide.",
       "Always call 811 before digging post holes and verify property-line setbacks before setting corner posts.",
       `We stock rough-sawn and surfaced Incense Cedar & Western Red Cedar pickets, posts, and rails direct at our Elgin yard (${TRACKED_PHONE_NUMBER}).`,
     ];
@@ -813,9 +864,11 @@ function FenceEstimator() {
     const posts = sections + 1 + safeGates;
     const postLengthFt = height === 3 ? 6 : 8;
     const railsPerSection = height === 3 ? 2 : height === 4 ? 3 : 4;
-    const rails = sections * railsPerSection;
-    const railBrackets = rails * 2;
-    const lagScrews = rails * 4;
+    const baseRails = sections * railsPerSection;
+    const rails = Math.ceil(baseRails * 1.1);
+    const railJoints = baseRails * 2;
+    const railBrackets = railJoints;
+    const timberConnectorScrews = railJoints * 6; // 6 structural timber/connector screws per rail-to-post joint
     const concreteBags = posts * 2;
 
     items = [
@@ -834,20 +887,21 @@ function FenceEstimator() {
         quantity: rails,
         unit: "rails",
         category: "Lumber & Fencing",
-        detail: `${railsPerSection} horizontal rails per 10 ft section`,
+        detail: `${railsPerSection} horizontal rails per 10 ft section + 10% waste`,
       },
       {
         name: "Heavy Rail-to-Post Brackets / Ties",
         quantity: railBrackets,
         unit: "brackets",
         category: "Hardware & Fasteners",
+        detail: `2 brackets per rail span across ${railJoints} rail-to-post joints`,
       },
       {
-        name: "Exterior Structural Lag Screws (5/16\" × 3-1/2\")",
-        quantity: lagScrews,
+        name: "Exterior Structural Timber / Connector Screws (#10 × 2-1/2\" or 3\")",
+        quantity: timberConnectorScrews,
         unit: "screws",
         category: "Hardware & Fasteners",
-        detail: "4 structural screws per 2×6 rail",
+        detail: `6 structural screws per rail-to-post joint (${railJoints} joints total)`,
       },
       ...(safeGates > 0
         ? [
@@ -876,7 +930,7 @@ function FenceEstimator() {
     ];
 
     fenceNotes = [
-      "Ranch fence estimate uses heavy 6×6 cedar posts on 10 ft centers with 2×6 cedar rails (2 rails for 3', 3 rails for 4', 4 rails for 5').",
+      "Ranch fence estimate uses heavy 6×6 cedar posts on 10 ft centers with 2×6 cedar rails (+ 10% rail waste) and structural connector screws sized to each rail-to-post joint.",
       "For pastures or livestock enclosures, ask about upgrading to 3×6 or 3×8 rough-sawn cedar ranch rails stocked at our Elgin yard.",
       "Always call 811 before digging and verify property-line setbacks with local county rules.",
       `Need contractor bundles or ranch-scale delivery across Eastern Oregon or Tri-Cities? Call ${TRACKED_PHONE_NUMBER}.`,
@@ -962,7 +1016,7 @@ function FenceEstimator() {
                 <>
                   <option value={4}>4 feet (2 rails)</option>
                   <option value={6}>6 feet (3 rails)</option>
-                  <option value={8}>8 feet (3 rails)</option>
+                  <option value={8}>8 feet (3 rails, 12&prime; posts)</option>
                 </>
               ) : (
                 <>
@@ -985,14 +1039,16 @@ function FenceEstimator() {
               id="fence-gates"
               type="number"
               min={0}
-              max={10}
+              max={maxGates}
               step={1}
               value={gatesInput}
               onChange={(e) => setGatesInput(e.target.value)}
               onBlur={() => setGatesInput(String(safeGates))}
               className="w-full border border-gray-300 rounded-lg px-3.5 py-2.5 text-charcoal bg-white focus:outline-none focus:ring-2 focus:ring-forest-600 focus:border-forest-600"
             />
-            <p className="text-xs text-gray-500 mt-1">0&ndash;10 (adds hinge post &amp; hardware)</p>
+            <p className="text-xs text-gray-500 mt-1">
+              0&ndash;{maxGates} max for {safeLength} ft run
+            </p>
           </div>
         </div>
 
@@ -1103,17 +1159,17 @@ interface SidingProfileConfig {
 const SIDING_PROFILES: SidingProfileConfig[] = [
   {
     id: "bevel-8",
-    label: 'Bevel / Lap Siding (1×8 — 6.5" exposure)',
-    lumberName: '1×8 Cedar Bevel / Lap Siding (6.5" exposure)',
-    coverageFt: 6.5 / 12,
-    coverageLabel: '6.5" exposed face',
+    label: 'Bevel / Lap Siding (1×8 — 6.0" exposure, 1-1/4" lap)',
+    lumberName: '1×8 Cedar Bevel / Lap Siding (6.0" exposure)',
+    coverageFt: 6.0 / 12,
+    coverageLabel: '6.0" exposed face (1-1/4" overlap)',
   },
   {
     id: "bevel-10",
-    label: 'Bevel / Lap Siding (1×10 — 8.5" exposure)',
-    lumberName: '1×10 Cedar Bevel / Lap Siding (8.5" exposure)',
-    coverageFt: 8.5 / 12,
-    coverageLabel: '8.5" exposed face',
+    label: 'Bevel / Lap Siding (1×10 — 8.0" exposure, 1-1/4" lap)',
+    lumberName: '1×10 Cedar Bevel / Lap Siding (8.0" exposure)',
+    coverageFt: 8.0 / 12,
+    coverageLabel: '8.0" exposed face (1-1/4" overlap)',
   },
   {
     id: "shiplap-8",
@@ -1158,30 +1214,37 @@ function SidingEstimator() {
 
   const grossArea = Math.round(safeWallLength * safeWallHeight + safeGableArea);
   const netArea = Math.max(0, grossArea - Math.round(safeDeductions));
+  const netRatio = grossArea > 0 ? netArea / grossArea : 0;
   const wasteMultiplier = 1 + wastePct / 100;
 
   const sidingLF =
     netArea > 0 ? Math.ceil((netArea / profile.coverageFt) * wasteMultiplier) : 0;
 
-  // 1x3 Vertical Rain-Screen Furring Strips at 16" O.C.
-  const furringRows = Math.ceil(safeWallLength / (16 / 12)) + 1;
-  const furringLF =
-    netArea > 0
-      ? Math.ceil(
-          (furringRows * safeWallHeight + safeGableArea / (16 / 12)) * 1.1
-        )
-      : 0;
+  // Rain-screen furring / horizontal nailer strips scaled by net wall ratio (deducting openings)
+  const isBoardBatten = profile.id === "board-batten";
+  const rawFurringLF = isBoardBatten
+    ? // Horizontal 1x3 strapping / nailer courses @ 16" O.C. across wall height + gables
+      (Math.ceil(safeWallHeight / (16 / 12)) + 1) * safeWallLength +
+      safeGableArea / (16 / 12)
+    : // Vertical 1x3 rain-screen furring strips @ 16" O.C. across wall perimeter + gables
+      (Math.ceil(safeWallLength / (16 / 12)) + 1) * safeWallHeight +
+      safeGableArea / (16 / 12);
 
-  // Corner Trim Boards (2 boards per outside/inside corner)
+  const furringLF =
+    netArea > 0 ? Math.ceil(rawFurringLF * netRatio * 1.1) : 0;
+
+  // Corner Trim Boards (2 boards per outside/inside corner; 0 when net area is 0)
   const cornerTrimLF =
-    safeCorners > 0 ? Math.ceil(safeCorners * 2 * safeWallHeight * 1.1) : 0;
+    netArea > 0 && safeCorners > 0
+      ? Math.ceil(safeCorners * 2 * safeWallHeight * 1.1)
+      : 0;
 
   // Stainless Steel Ring-Shank Siding Nails (~2 lbs per 100 sq ft; 3 lbs for Board & Batten)
   const nailLbs =
     netArea > 0
       ? Math.max(
           1,
-          Math.ceil((netArea / 100) * (profile.id === "board-batten" ? 3 : 2))
+          Math.ceil((netArea / 100) * (isBoardBatten ? 3 : 2))
         )
       : 0;
 
@@ -1193,7 +1256,7 @@ function SidingEstimator() {
       category: "Cedar Siding",
       detail: `${netArea.toLocaleString("en-US")} net sq ft at ${profile.coverageLabel} + ${wastePct}% waste`,
     },
-    ...(profile.id === "board-batten"
+    ...(isBoardBatten
       ? [
           {
             name: "1×3 Cedar Batten Strips",
@@ -1205,16 +1268,17 @@ function SidingEstimator() {
         ]
       : []),
     {
-      name: '1×3 Vertical Rain-Screen Furring Strips (16" O.C.)',
+      name: isBoardBatten
+        ? '1×3 Horizontal Strapping / Nailer Strips (16" O.C.)'
+        : '1×3 Vertical Rain-Screen Furring Strips (16" O.C.)',
       quantity: furringLF,
       unit: "linear ft",
       category: "Rain Screen & Trim",
-      detail:
-        profile.id === "board-batten"
-          ? "Install horizontally over vertical drainage mat for vertical board & batten"
-          : "Creates essential 3/4\" rear ventilation air gap behind cedar siding",
+      detail: isBoardBatten
+        ? "Horizontal nailer strips over drainage mat for vertical board & batten (adjusted for window/door deductions + 10% waste)"
+        : "Creates essential 3/4\" rear ventilation air gap behind horizontal cedar siding (adjusted for window/door deductions + 10% waste)",
     },
-    ...(safeCorners > 0
+    ...(safeCorners > 0 && netArea > 0
       ? [
           {
             name: "1×4 or 5/4×4 Cedar Corner Trim Boards",
@@ -1457,7 +1521,7 @@ function SidingEstimator() {
         <div className="bg-white rounded-lg border border-gray-200 p-3 sm:p-4">
           <Image
             src="/images/diagrams/siding-profiles-guide.webp"
-            alt="Six-profile cedar siding cross-section guide comparing bevel lap siding, shiplap, WP11 channel rustic, board and batten, tongue and groove, and log cabin siding"
+            alt="Six-profile cedar siding and decking cross-section guide comparing bevel lap siding, shiplap, WP11 channel rustic, board and batten, WP4 tongue and groove, and 5/4×6 eased-edge cedar decking"
             width={1600}
             height={900}
             sizes="(max-width: 1024px) 100vw, 960px"
@@ -1477,6 +1541,8 @@ function SidingEstimator() {
         items={items}
         projectType="Cedar Siding"
         alerts={alerts}
+        disabled={netArea <= 0}
+        disabledReason="Wall area must exceed window/door deductions"
         notes={[
           `Linear footage accounts for actual exposed face coverage (${profile.coverageLabel}) plus your ${wastePct}% waste factor.`,
           "Always back-prime cedar siding and seal fresh end cuts before nailing; use stainless steel ring-shank nails to prevent dark streaks.",
@@ -1498,7 +1564,7 @@ interface BoardPreset {
 
 const BOARD_PRESETS: BoardPreset[] = [
   { label: "5/4×6 × 12' Decking", thickness: "1.25", width: "6", length: "12", quantity: "40" },
-  { label: "2×6 × 12' Framing", thickness: "2", width: "6", length: "12", quantity: "25" },
+  { label: "2×6 × 12' Cedar Lumber", thickness: "2", width: "6", length: "12", quantity: "25" },
   { label: "4×10 × 16' Beam", thickness: "4", width: "10", length: "16", quantity: "4" },
   { label: "6×6 × 10' Post", thickness: "6", width: "6", length: "10", quantity: "8" },
 ];
@@ -1856,7 +1922,11 @@ export default function EstimatorsPage() {
       try {
         const url = new URL(window.location.href);
         url.searchParams.set("tab", tab);
-        window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+        window.history.replaceState(
+          window.history.state,
+          "",
+          `${url.pathname}${url.search}${url.hash}`
+        );
       } catch {
         // Ignore history restrictions
       }
@@ -1892,9 +1962,9 @@ export default function EstimatorsPage() {
           </h1>
           <p className="mt-4 text-forest-100 text-lg md:text-xl max-w-2xl leading-relaxed">
             Real build lists &mdash; not rough guesses. Calculate cedar lumber,
-            framing, hardware, brackets, rain-screen furring, and frost-depth
-            concrete, then send your list straight to our yard for mill-direct
-            pricing.
+            deck supports, hardware, brackets, rain-screen furring, and
+            frost-depth concrete, then send your list straight to our yard for
+            mill-direct pricing.
           </p>
         </div>
       </section>
@@ -1951,14 +2021,41 @@ export default function EstimatorsPage() {
             {activeTab === "board" && <BoardFootCalculator />}
           </div>
 
+          {/* Regional Delivery Planner + Cedar Style Lookbook Link */}
+          <div className="mt-8 grid lg:grid-cols-12 gap-6 items-start no-print print:hidden">
+            <div className="lg:col-span-8">
+              <DeliveryPlannerCard compact />
+            </div>
+            <div className="lg:col-span-4 bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-3">
+              <p className="text-xs font-bold uppercase tracking-widest text-forest-700">
+                Compare Cedar Profiles
+              </p>
+              <h2 className="font-[family-name:var(--font-heading)] text-xl font-bold text-charcoal uppercase tracking-wide">
+                Cedar Style Visualizer &amp; Lookbook
+              </h2>
+              <p className="text-sm text-gray-600 leading-relaxed">
+                Unsure between bevel lap, WP11 channel rustic, board &amp;
+                batten, or heavy timbers? Preview real mill-direct cedar styles
+                stocked at our Elgin yard.
+              </p>
+              <Link
+                href="/visualizer"
+                className="inline-flex items-center gap-1.5 text-sm font-bold text-forest-800 hover:text-amber-700 transition-colors"
+              >
+                <span>Open Cedar Visualizer</span>
+                <span aria-hidden="true">&rarr;</span>
+              </Link>
+            </div>
+          </div>
+
           {/* Bottom Help Bar */}
-          <div className="mt-10 bg-forest-900 text-white rounded-xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5 no-print print:hidden">
+          <div className="mt-8 bg-forest-900 text-white rounded-xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5 no-print print:hidden">
             <div>
               <h2 className="font-[family-name:var(--font-heading)] text-xl sm:text-2xl font-bold uppercase tracking-wide">
                 Planning a Multi-Level Deck, Cabin, or Bulk Contractor Order?
               </h2>
               <p className="text-forest-100 text-sm sm:text-base mt-1">
-                Send your blueprints or framing takeoff to our Elgin yard &mdash;
+                Send your blueprints or lumber takeoff to our Elgin yard &mdash;
                 we price full packages and deliver across Eastern Oregon &amp;
                 Tri-Cities.
               </p>

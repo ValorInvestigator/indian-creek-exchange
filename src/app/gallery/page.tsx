@@ -23,243 +23,229 @@ interface YardVideoReel {
 }
 
 const GALLERY_PHOTOS: GalleryPhoto[] = [
-  // Elgin Yard & Timbers (11 photos — exact dimensions from media_manifest.json)
+  // Elgin Yard & Showroom (11 verified photos)
   {
     src: "/images/yard/ICE-10.jpg",
-    alt: "Raw golden Western Red and Incense Cedar timbers stacked at Indian Creek Exchange in Elgin, Oregon",
+    alt: "Overhead aerial view of heavy rough-sawn pecky cedar beams, 6x6 and 8x8 square cedar timbers, and dimension boards at Indian Creek Exchange in Elgin, Oregon",
     width: 1920,
     height: 1080,
     category: "yard",
   },
   {
     src: "/images/yard/ICE.jpg",
-    alt: "Heavy cedar beams and mill-direct lumber stacks in the Elgin lumber yard",
+    alt: "Strapped bundle of heavy rough-sawn pecky Incense Cedar beams stacked at our Elgin yard with the Blue Mountains behind",
     width: 1920,
     height: 1280,
     category: "yard",
   },
   {
     src: "/images/yard/ICE-3.jpg",
-    alt: "Stacked Incense Cedar fencing panels and dog-ear pickets ready for pickup",
+    alt: "Elgin showroom wall sample displaying wide pecky cedar shiplap and WP11 cladding with a circle-sawn pine accent strip",
     width: 1920,
     height: 1440,
     category: "yard",
   },
   {
     src: "/images/yard/ICE-11.jpg",
-    alt: "Sorted mill-direct cedar and pine pattern lumber racks under cover in Elgin",
+    alt: "Overhead aerial view of the Elgin lumber yard, forklift, open cedar lumber units, and wrapped mill-direct inventory",
     width: 1920,
     height: 1080,
     category: "yard",
   },
   {
     src: "/images/yard/ICE-12.jpg",
-    alt: "Freshly milled cedar boards staged for contractor trailer loading at 810 Inkwood St",
+    alt: "Elevated view of open cedar lumber stacks and wrapped mill-direct bundles staged for loading at 810 Inkwood St in Elgin",
     width: 1920,
     height: 1080,
     category: "yard",
   },
   {
     src: "/images/yard/ICE-5.jpg",
-    alt: "Close-up of surfaced Western Red Cedar dimension board grain and warm tone",
+    alt: "Macro close-up of rough-sawn cedar board face showing authentic bandsaw kerf marks and tight natural knots",
     width: 1920,
     height: 1281,
     category: "yard",
   },
   {
     src: "/images/yard/ICE-4.jpg",
-    alt: "Vertical cedar siding and fencing sample boards displayed in our Elgin yard",
+    alt: "Elgin showroom wall display of clear vertical-grain cedar bevel lap and channel siding sample panels",
     width: 1280,
     height: 1920,
     category: "yard",
   },
   {
     src: "/images/yard/ICE-7.jpg",
-    alt: "End-grain perspective of thick structural cedar timbers and heavy beams",
+    alt: "Low-angle close-up of a wide rough-sawn waney live-edge cedar slab showing organic edge and bandsaw grain",
     width: 1371,
     height: 1920,
     category: "yard",
   },
   {
     src: "/images/yard/ICE-8.jpg",
-    alt: "Stacked cedar decking and framing bundles stocked in volume for Eastern Oregon builders",
+    alt: "Outdoor gravel yard rows of open cedar lumber stacks and wrapped wholesale bundles with Elgin hills behind",
     width: 1920,
     height: 1281,
     category: "yard",
   },
   {
     src: "/images/yard/ICE-9.jpg",
-    alt: "Western Cedar posts, fence rails, and dimensional lumber lined up in the yard",
+    alt: "Elevated view of stacked white-wrapped cedar lumber units organized in bulk at our Elgin supply yard",
     width: 1920,
     height: 1080,
     category: "yard",
   },
   {
     src: "/images/yard/ICE-2.jpg",
-    alt: "Wrapped mill-direct cedar inventory units staged for regional flatbed delivery",
+    alt: "Wide view of wrapped mill-direct cedar inventory units staged for regional flatbed delivery in Elgin, Oregon",
     width: 1920,
     height: 1280,
     category: "yard",
   },
 
-  // Projects & Inventory (23 photos — exact dimensions from media_manifest.json)
+  // Projects, Showroom & Elgin Yard Inventory (21 verified photos)
   {
     src: "/images/gallery/fb-01.jpg",
-    alt: "Freshly unloaded cedar lumber bundles at Indian Creek Exchange in Elgin, OR",
+    alt: "Handcrafted cedar raised planter box with integrated vertical lattice trellis and stacked kits inside the Indian Creek Exchange showroom in Elgin",
     width: 1600,
     height: 1200,
     category: "projects",
   },
   {
     src: "/images/gallery/fb-02.jpg",
-    alt: "Surfaced cedar boards stacked cleanly for homeowner and contractor pickup",
+    alt: "Elgin showroom interior featuring a pecky cedar horizontal shiplap accent wall and live-edge cedar slab counter over blue stain pine log cabin siding",
     width: 1200,
     height: 1600,
     category: "projects",
   },
   {
     src: "/images/gallery/fb-03.jpg",
-    alt: "Mill-direct cedar fencing and decking materials pulled for an Eastern Oregon order",
+    alt: "Close-up of horizontal blue stain pine WP4 and WP11 interior paneling installed in the Indian Creek Exchange showroom",
     width: 1200,
     height: 1600,
     category: "projects",
   },
   {
     src: "/images/gallery/fb-04.jpg",
-    alt: "Tall yard stacks of dry cedar dimension lumber and milled siding stock",
+    alt: "Indian Creek Exchange showroom displaying blue stain pine wall paneling, live-edge cedar reception counter, and log cabin siding base",
     width: 1200,
     height: 1600,
     category: "projects",
   },
   {
     src: "/images/gallery/fb-05.jpg",
-    alt: "Wide view of stocked cedar building materials ready for Wallowa County job sites",
+    alt: "Indian Creek Exchange Grand Opening ribbon-cutting ceremony at 810 Inkwood St in Elgin, Oregon",
     width: 1600,
     height: 900,
     category: "projects",
   },
   {
-    src: "/images/gallery/fb-06.jpg",
-    alt: "Heavy rough-sawn cedar timbers and posts selected for cabin construction",
-    width: 1201,
-    height: 1600,
-    category: "projects",
-  },
-  {
     src: "/images/gallery/fb-07.jpg",
-    alt: "Fresh-cut Western Red and Incense Cedar lumber showing crisp heartwood color",
+    alt: "Heavy rough-sawn pecky cedar beam bundles stacked outside our Elgin lumber facility",
     width: 1600,
     height: 1201,
     category: "projects",
   },
   {
     src: "/images/gallery/fb-08.jpg",
-    alt: "Cedar privacy fence pickets and rail stock staged for loading in Elgin",
+    alt: "Close-up of blue stain beetle-kill Ponderosa Pine paneling boards highlighting vivid slate-blue natural mineral streaking",
     width: 1201,
     height: 1600,
     category: "projects",
   },
   {
     src: "/images/gallery/fb-09.jpg",
-    alt: "Organized lumber yard aisles filled with mill-direct cedar and pine stock",
+    alt: "Five milled blue stain pine and Ponderosa Pine WP4 and WP11 profile sample boards laid out on our Elgin showroom counter",
     width: 1201,
     height: 1600,
     category: "projects",
   },
   {
     src: "/images/gallery/fb-10.jpg",
-    alt: "Milled cedar bevel lap siding and interior tongue-and-groove paneling boards",
+    alt: "Horizontal blue stain pine tongue-and-groove interior paneling wall showcasing creamy pine grain and natural blue mineral streaks",
     width: 1201,
     height: 1600,
     category: "projects",
   },
   {
     src: "/images/gallery/fb-11.jpg",
-    alt: "Structural heavy cedar beams and pergola timbers at Indian Creek Exchange",
+    alt: "Installed dog-ear Incense Cedar privacy fence and two handcrafted cedar lounge chairs outside Indian Creek Exchange in Elgin",
     width: 1600,
     height: 1201,
     category: "projects",
   },
   {
     src: "/images/gallery/fb-12.jpg",
-    alt: "Select tight knot cedar siding and trim boards inspected before delivery",
+    alt: "Milled blue stain pine WP11 shiplap sample panel displayed against rough-sawn cedar",
     width: 1201,
     height: 1600,
     category: "projects",
   },
   {
     src: "/images/gallery/fb-13.jpg",
-    alt: "In-stock Eastern Oregon cedar, redwood, and framing building materials",
+    alt: "Cross-section close-up of three milled blue stain pine WP4 and WP11 sample boards showing tongue-and-groove and rabbet profiles",
     width: 1201,
     height: 1600,
     category: "projects",
   },
   {
     src: "/images/gallery/fb-14.jpg",
-    alt: "Display samples of milled cedar siding, paneling, and rustic wood profiles",
+    alt: "Strapped outdoor unit of wide 2x8 to 2x12 California Redwood and cedar boards in our Elgin yard",
     width: 720,
     height: 960,
     category: "projects",
   },
   {
     src: "/images/gallery/fb-15.jpg",
-    alt: "Daily forklift and lumber yard loading operations at Indian Creek Exchange",
+    alt: "Sunlit Elgin yard stack of California Redwood and cedar 2x6 and 2x8 decking boards along Highway 82 with Blue Mountains behind",
     width: 720,
     height: 960,
     category: "projects",
   },
   {
     src: "/images/gallery/fb-16.jpg",
-    alt: "Full-length cedar beams and 4x4 fence posts bundled for bulk contractor pickup",
+    alt: "End-profile close-up of curved blue stain pine log cabin siding and surfaced S4S boards beside mill wraps in Elgin",
     width: 1200,
     height: 1600,
     category: "projects",
   },
   {
     src: "/images/gallery/fb-17.jpg",
-    alt: "Outdoor cedar lumber yard rows in Elgin with Blue Mountains backdrop",
+    alt: "Wide 1x12 blue stain beetle-kill pine board stack stored under tarp at Indian Creek Exchange in Elgin",
     width: 1600,
     height: 1200,
     category: "projects",
   },
   {
     src: "/images/gallery/fb-18.jpg",
-    alt: "High-volume mill-direct cedar inventory stocked for subdivision and ranch builds",
-    width: 1600,
-    height: 1200,
-    category: "projects",
-  },
-  {
-    src: "/images/gallery/fb-19.jpg",
-    alt: "Surfaced 5/4x6 and 2x6 cedar decking boards ready for summer patio builds",
+    alt: "Sunny Elgin yard stack of heavy rough-sawn 6x6, 6x8, and 8x8 cedar timbers and pecky cedar beams against the Blue Mountains",
     width: 1600,
     height: 1200,
     category: "projects",
   },
   {
     src: "/images/gallery/fb-20.jpg",
-    alt: "Blue stain pine and cedar specialty millwork boards in our covered rack",
+    alt: "Close-up of clear surfaced California Redwood and Western Red Cedar boards resting on our Elgin yard forklift",
     width: 1200,
     height: 1600,
     category: "projects",
   },
   {
     src: "/images/gallery/fb-21.jpg",
-    alt: "Clean grain detail on freshly milled Western Red Cedar wood products",
+    alt: "Close-up of thick 2x6 Incense Cedar WP4 heavy tongue-and-groove boards loaded for pickup at our Elgin yard",
     width: 1200,
     height: 1600,
     category: "projects",
   },
   {
     src: "/images/gallery/fb-22.jpg",
-    alt: "Flatbed-ready timber and lumber stacks at our Elgin, Oregon supply yard",
+    alt: "Elgin yard stacks of heavy 6x6, 6x8, and 8x8 cedar timbers alongside rough-sawn pecky cedar beams",
     width: 1600,
     height: 1200,
     category: "projects",
   },
   {
     src: "/images/gallery/fb-23.jpg",
-    alt: "Indian Creek Exchange cedar lumber yard overview serving Northeast Oregon",
+    alt: "Before-and-after application of natural Eco Wood Treatment on horizontal cedar siding and timber porch posts showing golden cedar transitioning to silver-grey patina",
     width: 960,
     height: 720,
     category: "projects",
@@ -271,56 +257,64 @@ const YARD_VIDEO_REELS: YardVideoReel[] = [
     slug: "1x10-cedar-bevel-siding",
     title: "1×10 Cedar Bevel / Lap Siding",
     tag: "Siding",
-    caption: "Western Red Cedar 1×10 bevel lap siding milled profile and tight grain.",
+    caption:
+      "360° dimension preview of wide 1×10 Western Red Cedar horizontal bevel lap siding.",
     quoteProject: "Cedar Siding",
   },
   {
     slug: "1x12-board-and-batten",
     title: "1×12 Ponderosa Pine Board & Batten",
     tag: "Siding & Pine",
-    caption: "Wide 1×12 Ponderosa Pine vertical board-and-batten stock in Elgin.",
+    caption:
+      "Visual guide to wide 1×12 Ponderosa Pine vertical board-and-batten wall cladding.",
     quoteProject: "Cedar Siding",
   },
   {
     slug: "1x6-incense-cedar-fencing",
     title: "1×6 Incense Cedar #3 Fencing",
     tag: "Fencing",
-    caption: "Mill-direct 1×6 Incense Cedar #3 privacy fence boards stocked in volume.",
+    caption:
+      "Dimension preview of our 1×6 Incense Cedar #3 privacy fence boards.",
     quoteProject: "Cedar Fencing",
   },
   {
     slug: "2x4-cedar-fence-rails",
     title: "2×4 Incense Cedar Fence Rails",
     tag: "Fencing",
-    caption: "Straight 2×4 Incense Cedar horizontal fence stringers and rails.",
+    caption:
+      "Profile guide to straight 2×4 Incense Cedar horizontal fence stringers and rails.",
     quoteProject: "Cedar Fencing",
   },
   {
     slug: "4x10-wrc-timbers",
     title: "4×10 Western Red Cedar Timbers",
     tag: "Timbers",
-    caption: "Massive 4×10 Western Red Cedar structural timbers for custom builds.",
+    caption:
+      "Scale preview of heavy 4×10 Western Red Cedar beams for porches and pergolas.",
     quoteProject: "Beams & Structural",
   },
   {
     slug: "4x4-cedar-posts",
     title: "4×4 Western Cedar Posts",
     tag: "Fencing & Posts",
-    caption: "Naturally rot-resistant 4×4 Western Cedar fence and pergola posts.",
+    caption:
+      "Dimension guide to full-length 4×4 Western Cedar fence and pergola posts.",
     quoteProject: "Cedar Fencing",
   },
   {
     slug: "5-4x6-cedar-decking",
     title: "5/4×6 Incense Cedar #3 & Btr Decking",
     tag: "Cedar Decking",
-    caption: "Surfaced 5/4×6 Incense Cedar #3 & Better outdoor deck boards.",
+    caption:
+      "Profile preview of surfaced 5/4×6 Incense Cedar #3 & Better outdoor deck boards.",
     quoteProject: "Cedar Decking",
   },
   {
     slug: "5-4x6-cedar-patio-knotty",
     title: "5/4×6 Architectural Knotty Patio Decking",
     tag: "Cedar Decking",
-    caption: "Tight-knot 5/4×6 architectural cedar patio decking with mountain character.",
+    caption:
+      "Visual guide to tight-knot 5/4×6 architectural cedar patio decking boards.",
     quoteProject: "Cedar Decking",
   },
 ];
@@ -328,9 +322,7 @@ const YARD_VIDEO_REELS: YardVideoReel[] = [
 export default function GalleryPage() {
   const [activeTab, setActiveTab] = useState<GalleryTab>("all");
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
-  const [playingVideos, setPlayingVideos] = useState<Record<string, boolean>>(
-    {}
-  );
+  const [activeVideoSlug, setActiveVideoSlug] = useState<string | null>(null);
 
   const yardCount = useMemo(
     () => GALLERY_PHOTOS.filter((p) => p.category === "yard").length,
@@ -395,7 +387,7 @@ export default function GalleryPage() {
   };
 
   const handlePlayVideo = (slug: string) => {
-    setPlayingVideos((prev) => ({ ...prev, [slug]: true }));
+    setActiveVideoSlug(slug);
   };
 
   const activePhoto =
@@ -408,8 +400,12 @@ export default function GalleryPage() {
       count: GALLERY_PHOTOS.length + YARD_VIDEO_REELS.length,
     },
     { id: "yard", label: "Elgin Yard & Timbers", count: yardCount },
-    { id: "projects", label: "Projects & Inventory", count: projectsCount },
-    { id: "videos", label: "Yard Video Reels", count: YARD_VIDEO_REELS.length },
+    { id: "projects", label: "Showroom & Yard Stock", count: projectsCount },
+    {
+      id: "videos",
+      label: "Profile Previews",
+      count: YARD_VIDEO_REELS.length,
+    },
   ];
 
   return (
@@ -433,8 +429,9 @@ export default function GalleryPage() {
           </h1>
           <p className="mt-4 text-forest-100 text-lg max-w-2xl leading-relaxed">
             Real cedar lumber, heavy timbers, fencing, decking, bevel lap
-            siding, and customer builds &mdash; photographed and filmed straight
-            from our yard in Elgin, Oregon. Click any photo to view full size.
+            siding, and showroom displays photographed at our Elgin, Oregon yard
+            &mdash; plus 360&deg; product profile previews. Click any photo to
+            view full size.
           </p>
         </div>
       </section>
@@ -442,7 +439,7 @@ export default function GalleryPage() {
       {/* Category Filter Tabs */}
       <section
         aria-label="Gallery category filters"
-        className="bg-white border-b border-gray-200 sticky top-[72px] sm:top-[104px] z-30 shadow-sm"
+        className="bg-white border-b border-gray-200 sticky top-[96px] sm:top-[108px] z-30 shadow-sm"
       >
         <div className="max-w-7xl mx-auto px-4 py-3.5">
           <div
@@ -491,7 +488,7 @@ export default function GalleryPage() {
                 {activeTab === "yard"
                   ? "Elgin Yard & Timbers"
                   : activeTab === "projects"
-                  ? "Projects & Inventory"
+                  ? "Showroom & Yard Stock"
                   : "Yard & Inventory Photos"}
               </h2>
               <span className="text-sm text-gray-600 font-medium">
@@ -542,11 +539,11 @@ export default function GalleryPage() {
         </section>
       )}
 
-      {/* Yard Video Reels Section */}
+      {/* Product Profile & Dimension Previews Section */}
       {showVideos && (
         <section
           id="yard-video-reels"
-          className={`py-12 sm:py-16 ${
+          className={`py-12 sm:py-16 scroll-mt-44 ${
             showPhotos ? "bg-white border-t border-gray-200" : "bg-offwhite"
           }`}
         >
@@ -554,20 +551,24 @@ export default function GalleryPage() {
             <div className="flex flex-wrap items-baseline justify-between gap-3 mb-8">
               <div>
                 <p className="text-amber-700 font-bold text-xs uppercase tracking-[0.2em] mb-1">
-                  Tap Any Reel to Inspect Live Yard Stock
+                  360&deg; Visual Guides
                 </p>
                 <h2 className="font-[family-name:var(--font-heading)] text-2xl sm:text-3xl font-bold text-charcoal uppercase tracking-wide">
-                  Yard Video Reels
+                  Product Profile &amp; Dimension Previews
                 </h2>
+                <p className="text-gray-600 text-sm mt-1.5 max-w-2xl">
+                  Quick 360&deg; visual guides to our core cedar dimensions, lap
+                  profiles, and timber sizes.
+                </p>
               </div>
               <span className="text-sm text-gray-600 font-medium">
-                {YARD_VIDEO_REELS.length} H.264 clips
+                {YARD_VIDEO_REELS.length} profile previews
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
               {YARD_VIDEO_REELS.map((video) => {
-                const isPlaying = Boolean(playingVideos[video.slug]);
+                const isPlaying = activeVideoSlug === video.slug;
                 return (
                   <article
                     key={video.slug}
@@ -582,7 +583,7 @@ export default function GalleryPage() {
                           autoPlay
                           muted
                           playsInline
-                          preload="none"
+                          preload="auto"
                           aria-label={video.title}
                           className="w-full h-full object-cover bg-black"
                         />
@@ -590,14 +591,14 @@ export default function GalleryPage() {
                         <button
                           type="button"
                           onClick={() => handlePlayVideo(video.slug)}
-                          aria-label={`Play yard video reel: ${video.title}`}
+                          aria-label={`Play product profile preview: ${video.title}`}
                           className="relative w-full h-full block group cursor-pointer text-left"
                         >
                           <Image
                             src={`/videos/${video.slug}-poster.jpg`}
-                            alt={`${video.title} yard video thumbnail`}
+                            alt={`${video.title} profile preview thumbnail`}
                             fill
-                            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 20vw"
+                            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                             className="object-cover group-hover:scale-105 transition-transform duration-500"
                           />
                           <div className="absolute inset-0 bg-gradient-to-t from-forest-900/80 via-forest-900/15 to-transparent" />
@@ -617,7 +618,7 @@ export default function GalleryPage() {
                             </span>
                           </span>
                           <span className="absolute bottom-3 left-3 right-3 text-white text-xs font-semibold uppercase tracking-wider">
-                            Play Yard Clip
+                            Play Preview
                           </span>
                         </button>
                       )}

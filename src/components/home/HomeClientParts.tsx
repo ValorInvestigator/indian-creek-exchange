@@ -31,21 +31,23 @@ export function HeroKineticWord() {
   }, []);
 
   return (
-    <span
-      className="block min-h-[1.15em] text-amber-400"
-      aria-live="polite"
-      aria-atomic="true"
-    >
+    <>
+      <span className="sr-only"> Fencing, Decking, Siding, and Timbers.</span>
       <span
-        className={`inline-block transition-all duration-200 ease-out will-change-transform ${
-          isTransitioning
-            ? "opacity-0 -translate-y-2"
-            : "opacity-100 translate-y-0"
-        }`}
+        className="block min-h-[1.15em] text-amber-400"
+        aria-hidden="true"
       >
-        {HERO_KEYWORDS[index]}
+        <span
+          className={`inline-block transition-all duration-200 ease-out will-change-transform ${
+            isTransitioning
+              ? "opacity-0 -translate-y-2"
+              : "opacity-100 translate-y-0"
+          }`}
+        >
+          {HERO_KEYWORDS[index]}
+        </span>
       </span>
-    </span>
+    </>
   );
 }
 

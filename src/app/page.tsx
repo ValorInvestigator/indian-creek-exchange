@@ -5,6 +5,8 @@ import {
   AnimatedStat,
   HeroKineticWord,
 } from "@/components/home/HomeClientParts";
+import YardSpecialsBanner from "@/components/specials/YardSpecialsBanner";
+import GoogleReviewsStrip from "@/components/reviews/GoogleReviewsStrip";
 
 const SITE_URL = "https://www.indian-creek-exchange.com";
 
@@ -38,26 +40,33 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Indian Creek Exchange | Mill-Direct Cedar Lumber, Elgin OR",
     description:
-      "Mill-direct cedar fencing, decking, bevel lap siding, timbers & framing in Elgin, OR.",
+      "Mill-direct cedar lumber, bevel lap siding, decking, fencing & heavy timbers in Elgin, OR.",
     images: ["/images/og/og-default.jpg"],
   },
 };
 
-const productCategories = [
+const productCategories: ReadonlyArray<{
+  name: string;
+  description: string;
+  image: string;
+  alt: string;
+  href: string;
+  imageClass?: string;
+}> = [
   {
     name: "Cedar Lumber & Timbers",
     description:
-      "1x boards through 6x12 heavy timbers — Western Red & Incense Cedar in stock.",
+      "1x2 trim through 8x8 & 6x12 heavy timbers — Western Red & Incense Cedar stocked mill-direct.",
     image: "/images/yard/ICE-10.jpg",
-    alt: "Raw golden Western Red and Incense Cedar timbers stacked at our Elgin yard",
+    alt: "Heavy rough-sawn Western Red and Incense Cedar timbers and pecky beams stacked at our Elgin yard",
     href: "/products#lumber",
   },
   {
     name: "Cedar Fencing",
     description:
-      "Dog-ear and straight-top pickets, 4x4 posts, rails, and staves for ranch and privacy fencing.",
-    image: "/images/yard/ICE-3.jpg",
-    alt: "Stacked Incense Cedar fencing panels and pickets at Indian Creek Exchange",
+      "Dog-ear and straight-top pickets, 4x4 posts, rails, privacy trellises, and staves for ranch and privacy fencing.",
+    image: "/images/gallery/fb-11.jpg",
+    alt: "Installed dog-ear Incense Cedar privacy fence and handcrafted cedar chairs at Indian Creek Exchange in Elgin, Oregon",
     href: "/products#fencing",
   },
   {
@@ -65,39 +74,40 @@ const productCategories = [
     description:
       "5/4x6 and 2x6 Incense Cedar, Architectural Knotty Cedar, and California Redwood decking.",
     image: "/images/products/cedar-decking.jpg",
-    alt: "Finished cedar deck built with mill-direct decking boards",
+    alt: "Finished natural wood deck installation showcasing surfaced cedar and redwood decking aesthetics",
     href: "/products#decking",
   },
   {
     name: "Siding & Cladding",
     description:
-      "Bevel lap siding, board-and-batten, shiplap, log cabin siding, WP4, WP11, and T&G paneling.",
+      "Bevel lap siding, Alaskan Yellow Cedar, board-and-batten, shiplap, log cabin siding, WP4, WP11, and T&G paneling.",
     image: "/images/products/bevel-siding.jpg",
-    alt: "Western Red Cedar bevel lap siding installed on a Pacific Northwest home",
+    alt: "Horizontal cedar bevel lap siding installed on a Pacific Northwest home exterior",
     href: "/products#siding",
   },
   {
     name: "Custom Milling & Cedar Builds",
     description:
-      "Custom resawing, raised garden beds, chicken coop & outbuilding cedar packages, and flatbed delivery.",
-    image: "/images/products/cabin-exterior.jpg",
-    alt: "Custom cabin exterior clad with mill-direct Pacific Northwest cedar",
+      "Custom resawing, raised garden beds, chicken coop packages, Eco Wood Treatment, and flatbed delivery.",
+    image: "/images/gallery/fb-01.jpg",
+    alt: "Handcrafted cedar raised planter box with integrated vertical lattice trellis at Indian Creek Exchange in Elgin, Oregon",
     href: "/products#custom",
   },
   {
     name: "Pine Pattern & Specialty",
     description:
-      "Blue stain pine flooring and wall paneling, WP4, WP11, ceiling profiles, and pine board-and-batten.",
+      "Blue stain pine flooring and paneling, Poplar WP4, aged circle-sawn pine, WP11, and ceiling profiles.",
     image: "/images/products/bluestain-pine-2.jpg",
-    alt: "Blue stain pine interior paneling with natural mineral streaking",
+    alt: "Blue stain beetle-kill pine wide-plank flooring and interior door trim with natural mineral streaking",
     href: "/products#specialty",
+    imageClass: "object-[50%_82%]",
   },
-] as const;
+];
 
 const trustSignals = [
   { label: "Mill-Direct Pricing", detail: "Direct from our mill partner" },
   { label: "Elgin, Oregon", detail: "Serving the Wallowas & beyond" },
-  { label: "50+ Products", detail: "Cedar, redwood & pine in stock" },
+  { label: "60+ Products", detail: "Cedar, redwood & pine in stock" },
   { label: "No Middlemen", detail: "You save on every board" },
 ] as const;
 
@@ -119,7 +129,7 @@ export default function Home() {
       <section className="relative min-h-[600px] lg:min-h-[660px] flex items-center overflow-hidden bg-forest-900">
         <Image
           src="/images/yard/ICE.jpg"
-          alt="Western Red and Incense Cedar lumber stacks at Indian Creek Exchange in Elgin, Oregon"
+          alt="Strapped bundle of heavy rough-sawn pecky Incense Cedar beams stacked at Indian Creek Exchange in Elgin, Oregon"
           fill
           priority
           sizes="100vw"
@@ -185,6 +195,9 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Active Yard Specials (renders null when no special is configured) */}
+      <YardSpecialsBanner />
+
       {/* Trust bar */}
       <section className="bg-forest-800 py-6 relative z-20">
         <div className="max-w-7xl mx-auto px-4 grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
@@ -212,7 +225,7 @@ export default function Home() {
               </p>
             </div>
             <div className="pt-6 md:pt-0">
-              <AnimatedStat target={50} suffix="+" />
+              <AnimatedStat target={60} suffix="+" />
               <p className="text-gray-600 uppercase tracking-widest text-sm font-semibold">
                 Cedar Products In-Stock
               </p>
@@ -241,7 +254,7 @@ export default function Home() {
               <div className="relative h-64 shrink-0 overflow-hidden">
                 <Image
                   src="/images/products/chicken-coop.jpg"
-                  alt="Cedar chicken coop built with mill-direct Indian Creek Exchange lumber"
+                  alt="Cedar chicken coop built with mill-direct Indian Creek Exchange lumber in Elgin, Oregon"
                   fill
                   sizes="(max-width: 768px) 100vw, 50vw"
                   className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
@@ -279,8 +292,8 @@ export default function Home() {
             <div className="bg-white rounded-xl shadow-md overflow-hidden group hover:shadow-xl transition-shadow flex flex-col h-full border border-gray-100">
               <div className="relative h-64 shrink-0 overflow-hidden">
                 <Image
-                  src="/images/products/bluestain-pine-2.jpg"
-                  alt="Blue stain pine interior wall cladding and flooring for Eastern Oregon cabins"
+                  src="/images/products/cabin-exterior.jpg"
+                  alt="Mountain cabin exterior clad in curved horizontal log cabin siding with heavy timber porch"
                   fill
                   sizes="(max-width: 768px) 100vw, 50vw"
                   className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
@@ -323,9 +336,9 @@ export default function Home() {
             Our Products
           </h2>
           <p className="text-center text-gray-600 mb-12 max-w-2xl mx-auto">
-            Quality Western Red Cedar, Incense Cedar, Redwood, and specialty
-            pine building materials stocked mill-direct at our yard in Elgin,
-            Oregon.
+            Quality Western Red Cedar, Incense Cedar, Alaskan Yellow Cedar,
+            Redwood, Poplar, and specialty pine stocked mill-direct at our yard
+            in Elgin, Oregon.
           </p>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -341,7 +354,9 @@ export default function Home() {
                     alt={cat.alt}
                     fill
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                    className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+                    className={`object-cover group-hover:scale-105 transition-transform duration-700 ease-out ${
+                      cat.imageClass ?? ""
+                    }`}
                   />
                 </div>
                 <div className="p-5 flex flex-col flex-grow">
@@ -365,13 +380,13 @@ export default function Home() {
               href="/products"
               className="inline-block bg-forest-700 hover:bg-forest-800 text-white px-8 py-3.5 rounded font-[family-name:var(--font-heading)] font-bold tracking-wider uppercase transition-colors"
             >
-              View Full Product Catalog &amp; Yard Videos
+              View Full Product Catalog &amp; Previews
             </Link>
           </div>
         </div>
       </section>
 
-      {/* Estimator CTA Strip */}
+      {/* Estimator & Interactive Tools Strip */}
       <section className="py-16 bg-forest-800 relative overflow-hidden">
         <Image
           src="/images/yard/ICE-5.jpg"
@@ -408,6 +423,29 @@ export default function Home() {
               className="border-2 border-amber-400 text-amber-300 hover:bg-amber-400 hover:text-forest-900 px-8 py-3.5 rounded font-[family-name:var(--font-heading)] font-bold tracking-wider uppercase transition-colors block w-full sm:w-auto"
             >
               Siding Estimator
+            </Link>
+          </div>
+
+          {/* Interactive AI Visualizer Callout Card */}
+          <div className="mt-10 max-w-3xl mx-auto rounded-xl bg-forest-900/75 border border-forest-600/80 p-5 sm:p-6 text-left shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <p className="text-amber-300 text-xs font-bold uppercase tracking-[0.18em] mb-1">
+                Interactive Design Tool
+              </p>
+              <h3 className="font-[family-name:var(--font-heading)] text-xl sm:text-2xl font-bold text-white uppercase tracking-wide">
+                AI Cedar Project Visualizer
+              </h3>
+              <p className="text-forest-100 text-sm mt-1 leading-relaxed">
+                Upload a photo of your home, porch, or yard to preview real
+                cedar siding, decking, or privacy fence profiles before you
+                order.
+              </p>
+            </div>
+            <Link
+              href="/visualizer"
+              className="shrink-0 bg-amber-500 hover:bg-amber-400 text-forest-900 px-6 py-3 rounded font-[family-name:var(--font-heading)] font-bold text-sm uppercase tracking-wider text-center transition-colors shadow-sm"
+            >
+              Try Visualizer &rarr;
             </Link>
           </div>
         </div>
@@ -456,7 +494,7 @@ export default function Home() {
             <div className="relative h-80 lg:h-96 rounded-xl overflow-hidden shadow-xl bg-forest-900">
               <Image
                 src="/images/yard/ICE-10.jpg"
-                alt="Raw golden cedar timbers stacked mill-direct at Indian Creek Exchange in Elgin, Oregon"
+                alt="Heavy rough-sawn golden cedar timbers stacked mill-direct at Indian Creek Exchange in Elgin, Oregon"
                 fill
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 className="object-cover hover:scale-105 transition-transform duration-700 ease-out"
@@ -465,6 +503,9 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* Customer Reviews Strip (no AggregateRating JSON-LD) */}
+      <GoogleReviewsStrip />
 
       {/* Regional Delivery Map Highlight */}
       <section className="py-16 bg-white border-t border-gray-100">

@@ -62,27 +62,27 @@ export default function Header() {
           : "bg-forest-800 shadow-lg"
       )}
     >
-      {/* Top utility bar */}
-      <div className="bg-forest-900 text-white text-xs sm:text-sm py-2 px-4 relative z-10 flex flex-col sm:flex-row justify-between items-center text-center sm:text-left">
-        <span className="mb-1 sm:mb-0 text-forest-100">
+      {/* Top utility bar — exact 32px mobile / 36px desktop */}
+      <div className="bg-forest-900 text-white h-8 sm:h-9 px-4 relative z-10 flex items-center justify-between gap-2 text-xs sm:text-sm">
+        <span className="text-forest-100 truncate">
           810 Inkwood St, Elgin, OR 97827
         </span>
         <a
           href="tel:+15418051190"
-          className="hover:text-amber-400 font-bold transition-colors"
+          className="hover:text-amber-400 font-bold transition-colors whitespace-nowrap shrink-0"
         >
           (541) 805-1190
         </a>
       </div>
 
-      {/* Main navigation */}
+      {/* Main navigation — exact 64px mobile / 72px desktop (total header: 96px / 108px) */}
       <nav
         aria-label="Primary navigation"
-        className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between relative z-10"
+        className="max-w-7xl mx-auto px-4 h-16 sm:h-[72px] flex items-center justify-between gap-3 relative z-10"
       >
         <Link
           href="/"
-          className="flex items-center gap-2.5 sm:gap-3 group"
+          className="flex items-center gap-2.5 sm:gap-3 group shrink-0"
           onClick={() => setOpenForPath(null)}
         >
           <Image
@@ -91,20 +91,20 @@ export default function Header() {
             width={48}
             height={48}
             priority
-            className="w-10 h-10 sm:w-12 sm:h-12 object-contain transition-transform duration-300 group-hover:scale-105"
+            className="w-10 h-10 sm:w-12 sm:h-12 object-contain shrink-0 transition-transform duration-300 group-hover:scale-105"
           />
           <div className="flex flex-col">
-            <span className="text-white font-[family-name:var(--font-heading)] text-lg sm:text-xl font-bold tracking-wide leading-tight">
+            <span className="text-white font-[family-name:var(--font-heading)] text-lg sm:text-xl font-bold tracking-wide leading-tight whitespace-nowrap">
               Indian Creek Exchange
             </span>
-            <span className="hidden sm:block text-amber-400 text-xs tracking-widest uppercase transition-colors duration-300 group-hover:text-white">
+            <span className="hidden sm:block text-amber-400 text-xs tracking-widest uppercase whitespace-nowrap transition-colors duration-300 group-hover:text-white">
               Cedar Lumber &amp; Building Materials
             </span>
           </div>
         </Link>
 
         {/* Desktop nav */}
-        <div className="hidden lg:flex items-center gap-6">
+        <div className="hidden lg:flex items-center gap-4 xl:gap-6">
           {navigation.map((item) => {
             const active = isActive(item.href);
             return (
@@ -113,7 +113,7 @@ export default function Header() {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "transition-colors text-sm tracking-wide uppercase relative py-1 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:bg-amber-400 after:transition-all after:duration-300",
+                  "whitespace-nowrap transition-colors text-[13px] xl:text-sm tracking-wide uppercase relative py-1 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:bg-amber-400 after:transition-all after:duration-300",
                   active
                     ? "text-amber-400 font-semibold after:w-full"
                     : "text-white hover:text-amber-400 font-medium after:w-0 hover:after:w-full"
@@ -125,7 +125,7 @@ export default function Header() {
           })}
           <Link
             href="/quote"
-            className="bg-amber-500 hover:bg-amber-400 text-forest-900 px-5 py-2.5 rounded font-[family-name:var(--font-heading)] text-sm font-bold tracking-wider uppercase transition-all hover:shadow-lg hover:-translate-y-[1px] active:translate-y-0 ml-2"
+            className="whitespace-nowrap shrink-0 bg-amber-500 hover:bg-amber-400 text-forest-900 px-3.5 xl:px-5 py-2.5 rounded font-[family-name:var(--font-heading)] text-[13px] xl:text-sm font-bold tracking-wider uppercase transition-all hover:shadow-lg hover:-translate-y-[1px] active:translate-y-0 ml-1 xl:ml-2"
           >
             Request a Quote
           </Link>

@@ -81,7 +81,7 @@ const verifiedPdfs = [
     title: "Jobsite Lumber Storage & Handling Guide",
     source: "Western Wood Products Association",
     description:
-      "Best practices for storing, stickering, and protecting delivered cedar and framing lumber on site to prevent moisture uptake, staining, and warping before build day.",
+      "Best practices for storing, stickering, and protecting delivered cedar, timbers, and structural lumber on site to prevent moisture uptake, staining, and warping before build day.",
     file: "/pdfs/lumberstorage.pdf",
   },
 ];
@@ -170,7 +170,7 @@ const howToGuides = [
       {
         heading: "Build Stairs & Railings",
         detail:
-          "Cut stringers from 2x12 stock with a max 7-3/4\" rise and 10\" run. Railings must be 36\" high (42\" if the deck is over 30\" off the ground) with balusters spaced no more than 4\" apart.",
+          "Cut stringers from 2x12 stock with a max 7-3/4\" rise and 10\" run. Install guardrails at 36\" minimum guardrail height for residential decks more than 30\" above grade (verify local Oregon/Washington building department amendments), with balusters spaced no more than 4\" apart.",
       },
       {
         heading: "Finish & Maintain",
@@ -502,7 +502,10 @@ export default function ResourcesPage() {
       </section>
 
       {/* Visual Reference Guides */}
-      <section id="visual-guides" className="py-16 bg-white border-b border-gray-200">
+      <section
+        id="visual-guides"
+        className="scroll-mt-32 py-16 bg-white border-b border-gray-200"
+      >
         <div className="max-w-7xl mx-auto px-4">
           <div className="max-w-3xl mb-10">
             <p className="text-xs font-bold uppercase tracking-wider text-forest-700 mb-2">
@@ -523,7 +526,7 @@ export default function ResourcesPage() {
               <article
                 key={guide.id}
                 id={guide.id}
-                className="bg-offwhite rounded-2xl border border-gray-200 overflow-hidden shadow-sm"
+                className="scroll-mt-32 bg-offwhite rounded-2xl border border-gray-200 overflow-hidden shadow-sm"
               >
                 <div className="p-6 sm:p-8 border-b border-gray-200 bg-white">
                   <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
@@ -574,7 +577,7 @@ export default function ResourcesPage() {
       </section>
 
       {/* Clean Industry Reference PDFs */}
-      <section id="pdf-library" className="py-16 bg-offwhite">
+      <section id="pdf-library" className="scroll-mt-32 py-16 bg-offwhite">
         <div className="max-w-4xl mx-auto px-4">
           <h2 className="font-[family-name:var(--font-heading)] text-3xl font-bold text-charcoal uppercase tracking-wide mb-2">
             Industry Reference PDFs
@@ -642,7 +645,10 @@ export default function ResourcesPage() {
       </section>
 
       {/* Step-by-Step Cedar How-To Guides (Zero-JS Native HTML details/summary) */}
-      <section id="how-to-guides" className="py-16 bg-white border-t border-gray-200">
+      <section
+        id="how-to-guides"
+        className="scroll-mt-32 py-16 bg-white border-t border-gray-200"
+      >
         <div className="max-w-4xl mx-auto px-4">
           <h2 className="font-[family-name:var(--font-heading)] text-3xl font-bold text-charcoal uppercase tracking-wide mb-2">
             Step-by-Step Cedar Project Guides
@@ -659,7 +665,7 @@ export default function ResourcesPage() {
                 key={guide.id}
                 id={guide.id}
                 open={guideIndex === 0}
-                className="group bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden"
+                className="scroll-mt-32 group bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden"
               >
                 <summary className="w-full flex items-center justify-between p-5 text-left hover:bg-gray-50 transition-colors cursor-pointer list-none [&::-webkit-details-marker]:hidden">
                   <div className="pr-4">

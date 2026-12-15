@@ -1,8 +1,8 @@
 import { Resend } from "resend";
 import { NextResponse } from "next/server";
 import {
+  checkDistributedRateLimit,
   isBotSubmission,
-  isRateLimited,
   isValidEmail,
   isValidPhone,
   parseJsonBody,
@@ -10,7 +10,10 @@ import {
   sanitizeHtml,
   sanitizePlainText,
   verifyRequestOrigin,
+  verifyTurnstileToken,
 } from "@/lib/form-security";
+
+const MAX_BODY_BYTES = 32768;
 
 const DEFAULT_SPECIALTY_RECIPIENTS = [
   "mike@unityforest.com",
@@ -36,6 +39,7 @@ function getSpecialtyRecipients(): string[] {
 
 export async function POST(request: Request) {
   try {
+    // 1. Origin & Content-Type check BEFORE reading body
     if (!verifyRequestOrigin(request)) {
       return NextResponse.json(
         { error: "Invalid request origin or content type." },
@@ -43,7 +47,38 @@ export async function POST(request: Request) {
       );
     }
 
-    const parsed = await parseJsonBody(request, 16384);
+    // 2. Declared Content-Length pre-check BEFORE reading body
+    const contentLengthHeader = request.headers.get("content-length");
+    if (contentLengthHeader) {
+      const declaredLength = Number(contentLengthHeader);
+      if (Number.isFinite(declaredLength) && declaredLength > MAX_BODY_BYTES) {
+        return NextResponse.json(
+          { error: "Request payload is too large." },
+          { status: 413 }
+        );
+      }
+    }
+
+    // 3. Distributed rate limit check BEFORE parsing JSON body
+    const rateLimit = await checkDistributedRateLimit({
+      request,
+      bucket: "specialty",
+      limit: 5,
+      windowSec: 600,
+      failClosed: false,
+    });
+    if (!rateLimit.allowed) {
+      return NextResponse.json(
+        {
+          error:
+            "Too many requests. Please call our Elgin yard directly at (541) 805-1190.",
+        },
+        { status: 429 }
+      );
+    }
+
+    // 4. Bounded JSON body parse
+    const parsed = await parseJsonBody(request, MAX_BODY_BYTES);
     if (!parsed.ok) {
       return NextResponse.json(
         { error: parsed.error },
@@ -53,9 +88,27 @@ export async function POST(request: Request) {
 
     const body = parsed.data;
 
-    // Silently accept bot submissions before rate limiting so no conversion fires and no email sends.
+    // 5. Silently accept honeypot bot submissions so no conversion fires and no email sends
     if (isBotSubmission(body)) {
       return NextResponse.json({ success: true, ignored: true });
+    }
+
+    // 6. Cloudflare Turnstile verification (skipped gracefully when env vars are not configured)
+    const turnstile = await verifyTurnstileToken({
+      token: body.turnstileToken,
+      request,
+      expectedAction: "specialty",
+      requireConfigured: false,
+    });
+    if (!turnstile.ok) {
+      return NextResponse.json(
+        {
+          error:
+            turnstile.error ??
+            "Verification failed. Please complete the check and try again.",
+        },
+        { status: 400 }
+      );
     }
 
     // Validate raw inputs BEFORE HTML escaping
@@ -91,16 +144,6 @@ export async function POST(request: Request) {
       );
     }
 
-    if (isRateLimited(request)) {
-      return NextResponse.json(
-        {
-          error:
-            "Too many requests. Please call our Elgin yard directly at (541) 805-1190.",
-        },
-        { status: 429 }
-      );
-    }
-
     const resend = getResend();
     if (!resend) {
       console.error("Specialty route error: RESEND_API_KEY is not configured.");
@@ -118,7 +161,10 @@ export async function POST(request: Request) {
     const subjectCompany = sanitizeHeader(body.company, 80);
     const subjectProject = sanitizeHeader(body.projectType, 80);
 
-    // HTML-escaped values
+    // Optional contractor fields
+    const tradePricingRequested = body.tradePricingRequest === true;
+
+    // HTML-escaped values (notes raised to 4000 chars for multi-SKU Quote Lists & takeoffs)
     const nameHtml = sanitizeHtml(body.name, 100);
     const companyHtml = sanitizeHtml(body.company, 150);
     const phoneHtml = sanitizeHtml(body.phone, 35);
@@ -128,7 +174,9 @@ export async function POST(request: Request) {
     const quantityHtml = sanitizeHtml(body.quantity, 100);
     const deliveryHtml = sanitizeHtml(body.delivery, 200);
     const timelineHtml = sanitizeHtml(body.timeline, 100);
-    const notesHtml = sanitizeHtml(body.notes, 2000);
+    const offloadTypeHtml = sanitizeHtml(body.offloadType, 150);
+    const deliveryScheduleHtml = sanitizeHtml(body.deliverySchedule, 150);
+    const notesHtml = sanitizeHtml(body.notes, 4000);
 
     const utmSourceHtml = sanitizeHtml(body.utm_source, 100);
     const utmMediumHtml = sanitizeHtml(body.utm_medium, 100);
@@ -162,7 +210,9 @@ export async function POST(request: Request) {
     const deliveryText = sanitizePlainText(body.delivery, 200);
     const timelineText =
       sanitizePlainText(body.timeline, 100) || "Not specified";
-    const notesText = sanitizePlainText(body.notes, 2000);
+    const offloadTypeText = sanitizePlainText(body.offloadType, 150);
+    const deliveryScheduleText = sanitizePlainText(body.deliverySchedule, 150);
+    const notesText = sanitizePlainText(body.notes, 4000);
 
     const attributionLines = [
       sanitizePlainText(body.utm_source, 100)
@@ -200,6 +250,13 @@ export async function POST(request: Request) {
       `Est. Quantity: ${quantityText}`,
       `Delivery Location: ${deliveryText}`,
       `Timeline: ${timelineText}`,
+      ...(offloadTypeText ? [`Offload / Unloading: ${offloadTypeText}`] : []),
+      ...(deliveryScheduleText
+        ? [`Delivery Schedule: ${deliveryScheduleText}`]
+        : []),
+      ...(tradePricingRequested
+        ? ["Contractor Trade / Volume Pricing: Requested (Yes)"]
+        : []),
       ...(notesText ? ["", "Additional Notes:", notesText] : []),
       ...(attributionLines.length > 0
         ? ["", "Ad & Session Attribution:", ...attributionLines]
@@ -229,6 +286,21 @@ export async function POST(request: Request) {
               <tr><td style="padding: 10px 0; border-bottom: 1px solid #f3f4f6; font-weight: bold; color: #374151;">Est. Quantity</td><td style="padding: 10px 0; border-bottom: 1px solid #f3f4f6; color: #111827;">${quantityHtml || "Not specified"}</td></tr>
               <tr><td style="padding: 10px 0; border-bottom: 1px solid #f3f4f6; font-weight: bold; color: #374151;">Delivery Location</td><td style="padding: 10px 0; border-bottom: 1px solid #f3f4f6; color: #111827;">${deliveryHtml}</td></tr>
               <tr><td style="padding: 10px 0; border-bottom: 1px solid #f3f4f6; font-weight: bold; color: #374151;">Timeline</td><td style="padding: 10px 0; border-bottom: 1px solid #f3f4f6; color: #111827;">${timelineHtml || "Not specified"}</td></tr>
+              ${
+                offloadTypeHtml
+                  ? `<tr><td style="padding: 10px 0; border-bottom: 1px solid #f3f4f6; font-weight: bold; color: #374151;">Offload / Unloading</td><td style="padding: 10px 0; border-bottom: 1px solid #f3f4f6; color: #111827;">${offloadTypeHtml}</td></tr>`
+                  : ""
+              }
+              ${
+                deliveryScheduleHtml
+                  ? `<tr><td style="padding: 10px 0; border-bottom: 1px solid #f3f4f6; font-weight: bold; color: #374151;">Delivery Schedule</td><td style="padding: 10px 0; border-bottom: 1px solid #f3f4f6; color: #111827;">${deliveryScheduleHtml}</td></tr>`
+                  : ""
+              }
+              ${
+                tradePricingRequested
+                  ? `<tr><td style="padding: 10px 0; border-bottom: 1px solid #f3f4f6; font-weight: bold; color: #374151;">Trade / Volume Account</td><td style="padding: 10px 0; border-bottom: 1px solid #f3f4f6; color: #111827; font-weight: bold;">Yes &mdash; Repeat Contractor / Volume Pricing Requested</td></tr>`
+                  : ""
+              }
             </table>
             ${
               hasTracking

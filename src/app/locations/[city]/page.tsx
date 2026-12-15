@@ -2,9 +2,69 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { locations } from "@/lib/locations";
+import { locations, type ServiceLocation } from "@/lib/locations";
+import { getDeliveryRouteByCitySlug } from "@/lib/delivery-planner";
+import GoogleReviewsStrip from "@/components/reviews/GoogleReviewsStrip";
 
 const SITE_URL = "https://www.indian-creek-exchange.com";
+
+function capitalizeLeadingArticle(text: string): string {
+  return text.replace(/^the\b/, "The");
+}
+
+function getStandaloneLocationLabel(loc: ServiceLocation): string {
+  if (loc.slug === "wallowas") {
+    return "The Wallowas & Wallowa County, OR";
+  }
+  if (loc.slug === "tri-cities") {
+    return "Tri-Cities (Kennewick, Pasco, Richland)";
+  }
+  return loc.headlineLocation;
+}
+
+function getHeroLocationLabel(loc: ServiceLocation): string {
+  if (loc.slug === "wallowas") {
+    return "The Wallowas & Wallowa County, OR";
+  }
+  if (loc.slug === "tri-cities") {
+    return "Tri-Cities (Kennewick, Pasco, Richland)";
+  }
+  return loc.headlineLocation;
+}
+
+function getMetaTitleLocation(loc: ServiceLocation): string {
+  if (loc.slug === "wallowas") {
+    return "The Wallowas, OR";
+  }
+  if (loc.slug === "tri-cities") {
+    return "Tri-Cities, WA";
+  }
+  return loc.headlineLocation;
+}
+
+function getMetaDescriptionLocation(loc: ServiceLocation): string {
+  if (loc.slug === "wallowas") {
+    return "the Wallowas & Wallowa County, OR";
+  }
+  if (loc.slug === "tri-cities") {
+    return "Tri-Cities, WA (Kennewick, Pasco, Richland)";
+  }
+  return loc.headlineLocation;
+}
+
+function getShortPlaceName(loc: ServiceLocation): string {
+  if (loc.slug === "wallowas") {
+    return "Wallowa County";
+  }
+  return loc.name;
+}
+
+function getProjectCtaHeading(loc: ServiceLocation): string {
+  if (loc.slug === "wallowas") {
+    return "Plan Your Wallowa County Project";
+  }
+  return `Plan Your ${loc.name} Project`;
+}
 
 export function generateStaticParams() {
   return locations.map((loc) => ({
@@ -27,9 +87,14 @@ export async function generateMetadata({
     };
   }
 
-  const title = `Cedar Lumber & Fencing in ${location.headlineLocation}`;
+  const titleLocation = getMetaTitleLocation(location);
+  const descLocation = getMetaDescriptionLocation(location);
+  const title = `Cedar Lumber & Fencing in ${titleLocation}`;
   const fullTitle = `${title} | Indian Creek Exchange`;
-  const description = `Mill-direct Western Red Cedar fencing, decking, siding, and timbers delivered from our Elgin yard to ${location.headlineLocation} (${location.driveTime}). Request a quote or call (541) 805-1190.`;
+  const description =
+    location.distanceMiles > 0
+      ? `Mill-direct Western Red Cedar fencing, decking, siding, and timbers delivered from our Elgin yard to ${descLocation} — ${location.driveTime} from Elgin. Request a quote or call (541) 805-1190.`
+      : `Mill-direct Western Red Cedar fencing, decking, siding, and timbers from our Elgin yard at 810 Inkwood St. Request a quote or call (541) 805-1190.`;
   const canonicalPath = `/locations/${location.slug}`;
 
   return {
@@ -49,7 +114,7 @@ export async function generateMetadata({
           url: "/images/og/og-default.jpg",
           width: 1200,
           height: 630,
-          alt: `Indian Creek Exchange mill-direct cedar lumber serving ${location.headlineLocation}`,
+          alt: `Indian Creek Exchange mill-direct cedar lumber serving ${getStandaloneLocationLabel(location)}`,
         },
       ],
     },
@@ -105,8 +170,25 @@ export default async function LocationPage({
     notFound();
   }
 
+  const deliveryRoute = getDeliveryRouteByCitySlug(city);
+  const standaloneLabel = getStandaloneLocationLabel(location);
+  const heroLabel = getHeroLocationLabel(location);
+  const shortPlaceName = getShortPlaceName(location);
+  const ctaHeading = getProjectCtaHeading(location);
+
+  const displayMiles = deliveryRoute
+    ? deliveryRoute.roadMiles
+    : location.distanceMiles;
+  const displayAltMiles = deliveryRoute?.altRoadMiles;
+  const displayDriveLabel = deliveryRoute
+    ? deliveryRoute.driveTime
+    : location.driveTime;
+  const cleanedCorridor = deliveryRoute
+    ? deliveryRoute.corridor.replace(/^From Elgin Yard:\s*/i, "")
+    : location.route;
+
   const deliveryQuery = encodeURIComponent(
-    `${location.name}, ${location.state}`
+    `${shortPlaceName}, ${location.state}`
   );
   const neighboringLocations = locations.filter(
     (loc) => loc.slug !== location.slug
@@ -115,7 +197,7 @@ export default async function LocationPage({
   const serviceJsonLd = {
     "@context": "https://schema.org",
     "@type": "Service",
-    name: `Mill-Direct Cedar Lumber & Fencing Supply in ${location.headlineLocation}`,
+    name: `Mill-Direct Cedar Lumber & Fencing Supply in ${standaloneLabel}`,
     serviceType: "Cedar Lumber Supply, Custom Milling & Jobsite Delivery",
     description: location.localContext,
     url: `${SITE_URL}/locations/${location.slug}`,
@@ -135,10 +217,10 @@ export default async function LocationPage({
     },
     areaServed: {
       "@type": "Place",
-      name: location.headlineLocation,
+      name: standaloneLabel,
       address: {
         "@type": "PostalAddress",
-        addressLocality: location.name,
+        addressLocality: shortPlaceName,
         addressRegion: location.state,
         addressCountry: "US",
       },
@@ -164,7 +246,7 @@ export default async function LocationPage({
       {
         "@type": "ListItem",
         position: 3,
-        name: location.headlineLocation,
+        name: standaloneLabel,
         item: `${SITE_URL}/locations/${location.slug}`,
       },
     ],
@@ -189,7 +271,7 @@ export default async function LocationPage({
       <section className="bg-forest-800 py-16 lg:py-24 relative overflow-hidden">
         <Image
           src="/images/yard/ICE-10.jpg"
-          alt={`Mill-direct cedar timbers and lumber bundles at Indian Creek Exchange serving ${location.headlineLocation}`}
+          alt={`Mill-direct cedar timbers and lumber bundles at Indian Creek Exchange serving ${standaloneLabel}`}
           fill
           priority
           sizes="100vw"
@@ -211,14 +293,12 @@ export default async function LocationPage({
               Service Areas
             </Link>
             <span aria-hidden="true">/</span>
-            <span className="text-white font-medium">
-              {location.headlineLocation}
-            </span>
+            <span className="text-white font-medium">{standaloneLabel}</span>
           </nav>
 
           <h1 className="font-[family-name:var(--font-heading)] text-4xl sm:text-5xl lg:text-6xl font-bold text-white uppercase tracking-wide">
             Cedar Lumber in{" "}
-            <span className="text-amber-400">{location.headlineLocation}</span>
+            <span className="text-amber-400">{heroLabel}</span>
           </h1>
           <p className="mt-6 text-forest-100 text-lg md:text-xl max-w-2xl leading-relaxed">
             Mill-direct Western Red Cedar fencing, decking, siding, and heavy
@@ -267,16 +347,16 @@ export default async function LocationPage({
                 Drive Time from Elgin Yard
               </p>
               <p className="text-base font-bold mt-1">
-                {location.distanceMiles > 0
-                  ? `${location.driveTime} (${location.distanceMiles} miles)`
+                {displayMiles > 0
+                  ? `${displayDriveLabel} (~${displayMiles} miles)`
                   : "Local Mill-Direct Yard"}
               </p>
             </div>
             <div className="pt-3 sm:pt-0 sm:px-4">
               <p className="text-xs uppercase tracking-wider text-amber-300 font-semibold">
-                Direct Delivery &amp; Pickup Route
+                Highway Corridor (From Elgin Yard)
               </p>
-              <p className="text-base font-bold mt-1">{location.route}</p>
+              <p className="text-base font-bold mt-1">{cleanedCorridor}</p>
             </div>
             <div className="pt-3 sm:pt-0 sm:pl-4">
               <p className="text-xs uppercase tracking-wider text-amber-300 font-semibold">
@@ -294,13 +374,13 @@ export default async function LocationPage({
         </div>
       </section>
 
-      {/* Local Context & Delivery Note Section */}
+      {/* Local Context & Verified Route & Delivery Logistics Callout */}
       <section className="py-16 bg-white border-b border-gray-100">
         <div className="max-w-7xl mx-auto px-4">
           <div className="grid lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-7 space-y-5">
               <h2 className="font-[family-name:var(--font-heading)] text-3xl sm:text-4xl font-bold text-charcoal uppercase tracking-wide">
-                Building with Cedar in {location.headlineLocation}
+                Building with Cedar in {heroLabel}
               </h2>
               <p className="text-lg text-gray-700 leading-relaxed">
                 {location.localContext}
@@ -309,22 +389,100 @@ export default async function LocationPage({
                 Indian Creek Exchange works directly with Kennon Lumber right in
                 Elgin to cut out distributors and big-box retail markups.
                 Contractors, ranchers, and homeowners in{" "}
-                <strong className="text-charcoal">{location.name}</strong> get
+                <strong className="text-charcoal">{shortPlaceName}</strong> get
                 higher-grade cedar lumber, consistent tallies, and genuine
                 mill-direct pricing on every order.
               </p>
             </div>
 
             <div className="lg:col-span-5 bg-wood-50 border border-wood-200 rounded-xl p-6 sm:p-8 shadow-sm">
-              <p className="text-xs font-bold uppercase tracking-wider text-forest-700 mb-2">
-                Delivery &amp; Pickup Logistics
-              </p>
-              <h3 className="font-[family-name:var(--font-heading)] text-2xl font-bold text-charcoal uppercase tracking-wide mb-3">
-                Getting Materials to {location.name}
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <p className="text-xs font-bold uppercase tracking-wider text-forest-700">
+                  Route &amp; Delivery Logistics
+                </p>
+                {deliveryRoute && (
+                  <span className="inline-flex items-center rounded-full bg-forest-800 text-amber-300 px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider">
+                    {deliveryRoute.zoneLabel}
+                  </span>
+                )}
+              </div>
+
+              <h3 className="font-[family-name:var(--font-heading)] text-2xl font-bold text-charcoal uppercase tracking-wide mb-4">
+                Getting Materials to {shortPlaceName}
               </h3>
-              <p className="text-gray-700 leading-relaxed mb-5">
-                {location.deliveryNote}
-              </p>
+
+              {/* Verified Route Stats Grid */}
+              <dl className="grid grid-cols-2 gap-3 mb-5 bg-white rounded-lg border border-wood-200/80 p-3.5 text-sm">
+                <div>
+                  <dt className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
+                    Distance from Elgin
+                  </dt>
+                  <dd className="font-bold text-charcoal mt-0.5">
+                    {displayMiles > 0
+                      ? displayAltMiles
+                        ? `~${displayMiles} mi (${displayAltMiles} mi I-84)`
+                        : `~${displayMiles} highway miles`
+                      : "0 miles (Elgin Yard)"}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
+                    Typical Drive Time
+                  </dt>
+                  <dd className="font-bold text-charcoal mt-0.5">
+                    {displayDriveLabel}
+                  </dd>
+                </div>
+                <div className="col-span-2 pt-2 border-t border-gray-100">
+                  <dt className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
+                    Highway Corridor (From Elgin Yard)
+                  </dt>
+                  <dd className="font-semibold text-forest-800 mt-0.5">
+                    {cleanedCorridor}
+                  </dd>
+                </div>
+                {deliveryRoute && deliveryRoute.zips.length > 0 && (
+                  <div className="col-span-2 pt-2 border-t border-gray-100">
+                    <dt className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
+                      Primary ZIP Codes Served
+                    </dt>
+                    <dd className="text-xs font-medium text-gray-700 mt-0.5">
+                      {deliveryRoute.zips.join(", ")}
+                    </dd>
+                  </div>
+                )}
+              </dl>
+
+              {deliveryRoute ? (
+                <div className="space-y-3 text-gray-700 text-sm leading-relaxed mb-4">
+                  <p>
+                    <strong className="text-charcoal">
+                      Flatbed Delivery:
+                    </strong>{" "}
+                    {deliveryRoute.flatbedGuidance}
+                  </p>
+                  <p>
+                    <strong className="text-charcoal">
+                      Elgin Yard Pickup:
+                    </strong>{" "}
+                    {deliveryRoute.pickupGuidance}
+                  </p>
+                </div>
+              ) : (
+                <p className="text-gray-700 text-sm sm:text-base leading-relaxed mb-4">
+                  {location.deliveryNote}
+                </p>
+              )}
+
+              {deliveryRoute?.seasonalNote && (
+                <div className="mb-5 rounded-lg bg-amber-50 border border-amber-200 p-3.5 text-xs sm:text-sm text-amber-950 leading-relaxed">
+                  <p className="font-bold uppercase tracking-wider text-[11px] text-amber-900 mb-1">
+                    Seasonal Highway &amp; Pass Advisory
+                  </p>
+                  <p>{deliveryRoute.seasonalNote}</p>
+                </div>
+              )}
+
               <ul className="space-y-2 text-sm text-gray-700 mb-6">
                 <li className="flex items-start gap-2">
                   <span className="text-forest-700 font-bold" aria-hidden="true">
@@ -358,7 +516,7 @@ export default async function LocationPage({
                 href={`/quote?delivery=${deliveryQuery}`}
                 className="w-full inline-flex items-center justify-center bg-amber-500 hover:bg-amber-400 text-forest-900 px-6 py-3 rounded-lg font-bold text-sm uppercase tracking-wider transition-colors"
               >
-                Quote Delivery to {location.name}
+                Quote Delivery to {shortPlaceName}
               </Link>
             </div>
           </div>
@@ -374,7 +532,7 @@ export default async function LocationPage({
             </h2>
             <p className="mt-3 text-gray-600 max-w-2xl mx-auto">
               In-stock cedar products ready for yard pickup in Elgin or
-              scheduled delivery to {location.headlineLocation}.
+              scheduled delivery to {getMetaDescriptionLocation(location)}.
             </p>
             <div className="w-24 h-1 bg-amber-500 mx-auto mt-5 rounded-full" />
           </div>
@@ -403,6 +561,9 @@ export default async function LocationPage({
         </div>
       </section>
 
+      {/* Verified Local Trust & Reviews Strip */}
+      <GoogleReviewsStrip compact />
+
       {/* Regional Service Area Map & Neighboring Communities */}
       <section className="py-16 bg-white border-t border-gray-100">
         <div className="max-w-7xl mx-auto px-4">
@@ -420,7 +581,7 @@ export default async function LocationPage({
           <div className="max-w-5xl mx-auto mb-10">
             <Image
               src="/images/maps/service-area-map.webp"
-              alt="Indian Creek Exchange mill-direct cedar delivery and pickup radius map from Elgin, OR covering La Grande, Enterprise, the Wallowas, Baker City, Pendleton, Walla Walla, and Tri-Cities"
+              alt="Indian Creek Exchange mill-direct cedar delivery and pickup radius map from Elgin, OR covering La Grande, Enterprise, The Wallowas, Baker City, Pendleton, Walla Walla, and Tri-Cities"
               width={1600}
               height={900}
               sizes="(max-width: 1024px) 100vw, 1024px"
@@ -441,10 +602,11 @@ export default async function LocationPage({
                 >
                   <div>
                     <p className="font-semibold text-charcoal group-hover:text-forest-800">
-                      {loc.headlineLocation}
+                      {getStandaloneLocationLabel(loc)}
                     </p>
                     <p className="text-xs text-gray-600 mt-0.5">
-                      {loc.driveTime} &middot; {loc.region}
+                      {loc.driveTime} &middot;{" "}
+                      {capitalizeLeadingArticle(loc.region)}
                     </p>
                   </div>
                   <span
@@ -460,16 +622,17 @@ export default async function LocationPage({
         </div>
       </section>
 
-      {/* Estimators CTA Strip */}
+      {/* Estimators, Visualizer & Quote CTA Strip */}
       <section className="py-16 md:py-20 bg-forest-900 text-center">
         <div className="max-w-4xl mx-auto px-4">
           <h2 className="font-[family-name:var(--font-heading)] text-3xl sm:text-4xl font-bold text-white uppercase tracking-wide mb-4">
-            Plan Your {location.name} Project
+            {ctaHeading}
           </h2>
           <p className="text-forest-200 text-lg mb-8 leading-relaxed max-w-2xl mx-auto">
-            Use our free project estimators to generate a complete lumber and
-            hardware list before ordering &mdash; or send us your rough
-            measurements for a fast mill-direct quote.
+            Preview cedar profiles on your home with our Cedar Project
+            Visualizer, use our material estimators to generate a complete
+            lumber and hardware takeoff, or send your rough measurements for a
+            fast mill-direct quote.
           </p>
 
           <div className="flex flex-wrap gap-3 justify-center mb-8">
@@ -490,6 +653,12 @@ export default async function LocationPage({
               className="bg-forest-800 hover:bg-forest-700 border border-forest-600 text-white px-5 py-3 rounded-lg font-semibold text-sm uppercase tracking-wider transition-colors"
             >
               Siding Estimator
+            </Link>
+            <Link
+              href="/visualizer"
+              className="bg-forest-800 hover:bg-forest-700 border border-amber-400/70 text-amber-200 hover:text-white px-5 py-3 rounded-lg font-semibold text-sm uppercase tracking-wider transition-colors"
+            >
+              Cedar Project Visualizer
             </Link>
           </div>
 

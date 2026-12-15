@@ -2,6 +2,7 @@
 
 import {
   Suspense,
+  useCallback,
   useEffect,
   useMemo,
   useState,
@@ -12,18 +13,27 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
   clearEstimatorDraft,
+  clearQuoteList,
   fireLeadConversion,
+  formatQuoteListSummary,
   getStoredAttribution,
   loadEstimatorDraft,
+  loadQuoteList,
   persistAttributionFromUrl,
+  QUOTE_LIST_EVENT,
   TRACKED_PHONE_NUMBER,
+  type QuoteListItem,
 } from "@/lib/conversions";
+import TurnstileWidget, {
+  isTurnstileClientEnabled,
+} from "@/components/ui/TurnstileWidget";
+import DeliveryPlannerCard from "@/components/ui/DeliveryPlannerCard";
 
 const PROJECT_TYPES = [
   "Cedar Fencing",
   "Cedar Decking",
-  "Cedar Siding",
-  "Beams & Structural",
+  "Siding & Paneling",
+  "Specialty & Beams",
   "Cabin Package",
   "Custom Milling",
   "Other",
@@ -37,6 +47,9 @@ interface QuotePrefill {
   description: string;
   fromEstimator: boolean;
   estimatorTitle: string;
+  fromQuoteList: boolean;
+  quoteListCount: number;
+  savedQuoteListCount: number;
 }
 
 const EMPTY_PREFILL: QuotePrefill = {
@@ -45,8 +58,12 @@ const EMPTY_PREFILL: QuotePrefill = {
   description: "",
   fromEstimator: false,
   estimatorTitle: "",
+  fromQuoteList: false,
+  quoteListCount: 0,
+  savedQuoteListCount: 0,
 };
 
+const MAX_DESCRIPTION_LENGTH = 4000;
 const URL_CHANGE_EVENT = "icx-quote-url-change";
 
 function mapProjectParam(raw: string | null): {
@@ -71,12 +88,18 @@ function mapProjectParam(raw: string | null): {
     "decking",
     "deck",
     "siding",
+    "cedar siding",
+    "paneling",
+    "siding & paneling",
     "beams",
+    "beams & structural",
+    "specialty & beams",
     "lumber",
     "structural",
     "cabin",
     "custom",
     "milling",
+    "specialty",
     "other",
   ]);
   const isSpecificItem = !genericAliases.has(lower);
@@ -88,7 +111,9 @@ function mapProjectParam(raw: string | null): {
     lower.includes("fenc") ||
     lower.includes("picket") ||
     lower.includes("stave") ||
-    lower.includes("rail")
+    lower.includes("rail") ||
+    lower.includes("trellis") ||
+    lower.includes("grassboard")
   ) {
     return { projectType: "Cedar Fencing", specificProductNote };
   }
@@ -100,14 +125,24 @@ function mapProjectParam(raw: string | null): {
     lower.includes("panel") ||
     lower.includes("wp4") ||
     lower.includes("wp11") ||
+    lower.includes("wp18") ||
     lower.includes("bevel") ||
     lower.includes("shiplap") ||
     lower.includes("batten") ||
     lower.includes("pattern") ||
     lower.includes("ceiling") ||
-    lower.includes("moulding")
+    lower.includes("moulding") ||
+    lower.includes("soffit") ||
+    lower.includes("blue stain") ||
+    lower.includes("bluestain") ||
+    lower.includes("ponderosa") ||
+    lower.includes("poplar") ||
+    lower.includes("tongue & groove") ||
+    lower.includes("t&g") ||
+    lower.includes("circle-sawn") ||
+    lower.includes("circle sawn")
   ) {
-    return { projectType: "Cedar Siding", specificProductNote };
+    return { projectType: "Siding & Paneling", specificProductNote };
   }
   if (
     lower.includes("beam") ||
@@ -117,9 +152,17 @@ function mapProjectParam(raw: string | null): {
     lower.includes("dimensional") ||
     lower.includes("post") ||
     lower.includes("board") ||
-    /\b[1-6]x\d+/.test(lower)
+    lower.includes("slab") ||
+    lower.includes("live-edge") ||
+    lower.includes("live edge") ||
+    lower.includes("planter") ||
+    lower.includes("eco wood") ||
+    lower.includes("specialty") ||
+    /\b[1-8]x\d+/.test(lower) ||
+    /\b5\/4x\d+/.test(lower) ||
+    /\b3\/8x\d+/.test(lower)
   ) {
-    return { projectType: "Beams & Structural", specificProductNote };
+    return { projectType: "Specialty & Beams", specificProductNote };
   }
   if (lower.includes("cabin") || lower.includes("package")) {
     return { projectType: "Cabin Package", specificProductNote };
@@ -127,7 +170,6 @@ function mapProjectParam(raw: string | null): {
   if (
     lower.includes("mill") ||
     lower.includes("custom") ||
-    lower.includes("specialty") ||
     lower.includes("pine")
   ) {
     return { projectType: "Custom Milling", specificProductNote };
@@ -136,12 +178,28 @@ function mapProjectParam(raw: string | null): {
   return { projectType: "Other", specificProductNote };
 }
 
+function inferProjectTypeFromQuoteList(
+  items: QuoteListItem[]
+): ProjectTypeOption | "" {
+  for (const item of items) {
+    const mapped =
+      mapProjectParam(item.category).projectType ||
+      mapProjectParam(item.name).projectType;
+    if (mapped && mapped !== "Other") {
+      return mapped;
+    }
+  }
+  return items.length > 0 ? "Specialty & Beams" : "";
+}
+
 function subscribeQuotePrefill(callback: () => void): () => void {
   window.addEventListener("popstate", callback);
   window.addEventListener(URL_CHANGE_EVENT, callback);
+  window.addEventListener(QUOTE_LIST_EVENT, callback);
   return () => {
     window.removeEventListener("popstate", callback);
     window.removeEventListener(URL_CHANGE_EVENT, callback);
+    window.removeEventListener(QUOTE_LIST_EVENT, callback);
   };
 }
 
@@ -151,35 +209,68 @@ function getClientPrefillJson(): string {
   const deliveryParam = params.get("delivery")?.trim().slice(0, 200) ?? "";
   const fromParam = params.get("from");
 
-  const draft = fromParam === "estimator" ? loadEstimatorDraft() : null;
+  const draft = loadEstimatorDraft();
+  const quoteList = loadQuoteList();
+  const shouldImportEstimator = fromParam === "estimator" && Boolean(draft);
+  const shouldImportQuoteList =
+    fromParam === "quote-list" && quoteList.length > 0;
 
-  if (draft) {
-    const mappedDraftType =
-      mapProjectParam(draft.projectType).projectType ||
+  // Cleanly merge Estimator BOM and Project Quote List when both are present
+  if (shouldImportQuoteList || shouldImportEstimator) {
+    const sections: string[] = [];
+    const includeEstimator = Boolean(draft);
+    const includeQuoteList = shouldImportQuoteList;
+
+    if (includeEstimator && draft) {
+      sections.push(draft.summary.trim());
+    }
+    if (includeQuoteList) {
+      const formattedList = formatQuoteListSummary(quoteList);
+      if (formattedList) {
+        sections.push(formattedList);
+      }
+    }
+
+    const mappedType =
       mapProjectParam(projectParam).projectType ||
+      (includeEstimator && draft
+        ? mapProjectParam(draft.projectType).projectType
+        : "") ||
+      (includeQuoteList ? inferProjectTypeFromQuoteList(quoteList) : "") ||
       "Other";
 
     const payload: QuotePrefill = {
-      projectType: mappedDraftType,
+      projectType: mappedType,
       delivery: deliveryParam,
-      description: draft.summary.slice(0, 2000),
-      fromEstimator: true,
-      estimatorTitle: draft.title,
+      description: sections.join("\n\n---\n\n").slice(0, MAX_DESCRIPTION_LENGTH),
+      fromEstimator: includeEstimator && Boolean(draft),
+      estimatorTitle: includeEstimator && draft ? draft.title : "",
+      fromQuoteList: includeQuoteList,
+      quoteListCount: includeQuoteList ? quoteList.length : 0,
+      savedQuoteListCount: quoteList.length,
     };
     return JSON.stringify(payload);
   }
 
   const mapped = mapProjectParam(projectParam);
-  if (!mapped.projectType && !deliveryParam && !mapped.specificProductNote) {
+  if (
+    !mapped.projectType &&
+    !deliveryParam &&
+    !mapped.specificProductNote &&
+    quoteList.length === 0
+  ) {
     return "";
   }
 
   const payload: QuotePrefill = {
     projectType: mapped.projectType,
     delivery: deliveryParam,
-    description: mapped.specificProductNote.slice(0, 2000),
+    description: mapped.specificProductNote.slice(0, MAX_DESCRIPTION_LENGTH),
     fromEstimator: false,
     estimatorTitle: "",
+    fromQuoteList: false,
+    quoteListCount: 0,
+    savedQuoteListCount: quoteList.length,
   };
   return JSON.stringify(payload);
 }
@@ -225,8 +316,16 @@ export default function QuotePage() {
   const [descriptionOverride, setDescriptionOverride] = useState<string | null>(
     null
   );
-  const [companyFax, setCompanyFax] = useState("");
+  // Inert honeypot state (no browser autofill semantics)
+  const [hpConfirm, setHpConfirm] = useState("");
   const [dismissedEstimatorBadge, setDismissedEstimatorBadge] = useState(false);
+  const [dismissedQuoteListBadge, setDismissedQuoteListBadge] = useState(false);
+  const [manualQuoteListImportedCount, setManualQuoteListImportedCount] =
+    useState(0);
+
+  // Cloudflare Turnstile state
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileReset, setTurnstileReset] = useState(0);
 
   const [submitted, setSubmitted] = useState(false);
   const [sending, setSending] = useState(false);
@@ -237,18 +336,75 @@ export default function QuotePage() {
     persistAttributionFromUrl();
   }, []);
 
+  const handleTurnstileToken = useCallback((token: string | null) => {
+    setTurnstileToken(token);
+  }, []);
+
+  const turnstileRequired = isTurnstileClientEnabled();
+
   const projectType = projectTypeOverride ?? prefill.projectType;
   const delivery = deliveryOverride ?? prefill.delivery;
   const description = descriptionOverride ?? prefill.description;
   const showEstimatorBadge = prefill.fromEstimator && !dismissedEstimatorBadge;
+  const importedQuoteListCount =
+    manualQuoteListImportedCount > 0
+      ? manualQuoteListImportedCount
+      : prefill.fromQuoteList
+        ? prefill.quoteListCount
+        : 0;
+  const showQuoteListBadge =
+    importedQuoteListCount > 0 && !dismissedQuoteListBadge;
+  const showOptionalQuoteListAppend =
+    !showQuoteListBadge &&
+    prefill.savedQuoteListCount > 0 &&
+    !dismissedQuoteListBadge;
 
   function handleClearEstimatorPrefill() {
     clearEstimatorDraft();
-    setDescriptionOverride("");
     setDismissedEstimatorBadge(true);
+    if (prefill.fromQuoteList) {
+      const remainingList = formatQuoteListSummary(loadQuoteList());
+      setDescriptionOverride(remainingList.slice(0, MAX_DESCRIPTION_LENGTH));
+    } else {
+      setDescriptionOverride("");
+    }
     if (typeof window !== "undefined") {
       window.dispatchEvent(new Event(URL_CHANGE_EVENT));
     }
+  }
+
+  function handleClearQuoteListImport() {
+    clearQuoteList();
+    setDismissedQuoteListBadge(true);
+    setManualQuoteListImportedCount(0);
+    const existingDraft = loadEstimatorDraft();
+    if (prefill.fromEstimator && existingDraft && !dismissedEstimatorBadge) {
+      setDescriptionOverride(
+        existingDraft.summary.slice(0, MAX_DESCRIPTION_LENGTH)
+      );
+    } else if (prefill.fromQuoteList) {
+      setDescriptionOverride("");
+    }
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event(URL_CHANGE_EVENT));
+    }
+  }
+
+  function handleMergeSavedQuoteList() {
+    const items = loadQuoteList();
+    if (items.length === 0) return;
+    const summary = formatQuoteListSummary(items);
+    const currentText = description.trim();
+    const merged = currentText
+      ? `${currentText}\n\n---\n\n${summary}`
+      : summary;
+    setDescriptionOverride(merged.slice(0, MAX_DESCRIPTION_LENGTH));
+    if (!projectType) {
+      const inferred = inferProjectTypeFromQuoteList(items);
+      if (inferred) setProjectTypeOverride(inferred);
+    }
+    setManualQuoteListImportedCount(items.length);
+    setDismissedQuoteListBadge(false);
   }
 
   function handleResetForm() {
@@ -258,16 +414,28 @@ export default function QuotePage() {
     setProjectTypeOverride("");
     setDeliveryOverride("");
     setDescriptionOverride("");
-    setCompanyFax("");
+    setHpConfirm("");
     setDismissedEstimatorBadge(true);
+    setDismissedQuoteListBadge(true);
+    setManualQuoteListImportedCount(0);
+    setTurnstileToken(null);
+    setTurnstileReset((prev) => prev + 1);
     setError("");
     setSubmitted(false);
   }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setSending(true);
     setError("");
+
+    if (turnstileRequired && !turnstileToken) {
+      setError(
+        "Please complete the quick security verification check below before sending your quote request."
+      );
+      return;
+    }
+
+    setSending(true);
 
     const attribution = getStoredAttribution();
     const requestBody = {
@@ -277,7 +445,8 @@ export default function QuotePage() {
       projectType,
       description: description.trim(),
       delivery: delivery.trim(),
-      company_fax: companyFax,
+      ice_hp_confirm: hpConfirm,
+      ...(turnstileToken ? { turnstileToken } : {}),
       ...attribution,
     };
 
@@ -303,6 +472,7 @@ export default function QuotePage() {
           );
         }
         clearEstimatorDraft();
+        clearQuoteList();
         if (typeof window !== "undefined") {
           window.dispatchEvent(new Event(URL_CHANGE_EVENT));
         }
@@ -312,11 +482,16 @@ export default function QuotePage() {
           payload?.error ||
             `Something went wrong sending your request. Please call us at ${TRACKED_PHONE_NUMBER}.`
         );
+        // Reset single-use Turnstile token on server rejection so retry succeeds
+        setTurnstileToken(null);
+        setTurnstileReset((prev) => prev + 1);
       }
     } catch {
       setError(
         `Unable to reach our server right now. Please call us directly at ${TRACKED_PHONE_NUMBER}.`
       );
+      setTurnstileToken(null);
+      setTurnstileReset((prev) => prev + 1);
     } finally {
       setSending(false);
     }
@@ -413,7 +588,10 @@ export default function QuotePage() {
                   >
                     Submit Another Quote
                   </button>
-                  <span className="hidden sm:inline text-gray-300" aria-hidden="true">
+                  <span
+                    className="hidden sm:inline text-gray-300"
+                    aria-hidden="true"
+                  >
                     |
                   </span>
                   <Link
@@ -431,13 +609,15 @@ export default function QuotePage() {
                     Project Details
                   </h2>
                   <p className="text-sm text-gray-600 mt-1">
-                    Fields marked with <span className="text-red-600 font-bold">*</span>{" "}
-                    are required.
+                    Fields marked with{" "}
+                    <span className="text-red-600 font-bold">*</span> are
+                    required.
                   </p>
                 </div>
 
+                {/* Estimator Draft Import Banner */}
                 {showEstimatorBadge && (
-                  <div className="mb-6 bg-forest-50 border border-forest-300 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="mb-4 bg-forest-50 border border-forest-300 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex items-start gap-3">
                       <svg
                         className="w-5 h-5 text-forest-700 shrink-0 mt-0.5"
@@ -470,23 +650,88 @@ export default function QuotePage() {
                       onClick={handleClearEstimatorPrefill}
                       className="text-xs font-bold uppercase tracking-wider text-forest-800 hover:text-amber-700 underline self-start sm:self-center shrink-0 cursor-pointer"
                     >
-                      Clear list
+                      Clear estimate
+                    </button>
+                  </div>
+                )}
+
+                {/* Project Quote List Import Banner */}
+                {showQuoteListBadge && (
+                  <div className="mb-6 bg-amber-50 border border-amber-300 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex items-start gap-3">
+                      <svg
+                        className="w-5 h-5 text-amber-700 shrink-0 mt-0.5"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"
+                        />
+                      </svg>
+                      <div className="text-sm text-amber-950">
+                        <p className="font-bold">
+                          Imported {importedQuoteListCount}{" "}
+                          {importedQuoteListCount === 1 ? "item" : "items"} from
+                          your Project Quote List
+                        </p>
+                        <p className="text-xs text-amber-900 mt-0.5">
+                          Review quantities or add board lengths in the material
+                          list box below.
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleClearQuoteListImport}
+                      className="text-xs font-bold uppercase tracking-wider text-amber-900 hover:text-forest-900 underline self-start sm:self-center shrink-0 cursor-pointer"
+                    >
+                      Remove list
+                    </button>
+                  </div>
+                )}
+
+                {/* Optional non-clobbering append prompt when user has saved Quote List items */}
+                {showOptionalQuoteListAppend && (
+                  <div className="mb-6 bg-wood-50 border border-wood-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <p className="text-sm text-charcoal">
+                      You have{" "}
+                      <strong>
+                        {prefill.savedQuoteListCount}{" "}
+                        {prefill.savedQuoteListCount === 1
+                          ? "product"
+                          : "products"}
+                      </strong>{" "}
+                      saved in your Project Quote List.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={handleMergeSavedQuoteList}
+                      className="text-xs font-bold uppercase tracking-wider bg-forest-700 hover:bg-forest-800 text-white px-3.5 py-2 rounded-lg transition-colors self-start sm:self-center shrink-0 cursor-pointer"
+                    >
+                      Add to Material List
                     </button>
                   </div>
                 )}
 
                 <form onSubmit={handleSubmit} noValidate={false}>
-                  {/* Honeypot field placed outside space-y-6 to avoid stray vertical spacing */}
+                  {/* Inert honeypot field outside space-y-6 to avoid stray vertical margin and autofill false positives */}
                   <div className="sr-only" aria-hidden="true">
-                    <label htmlFor="quote-company-fax">Company Fax</label>
+                    <label htmlFor="quote-ice-hp-confirm">
+                      Leave this field blank
+                    </label>
                     <input
                       type="text"
-                      id="quote-company-fax"
-                      name="company_fax"
-                      value={companyFax}
-                      onChange={(e) => setCompanyFax(e.target.value)}
+                      id="quote-ice-hp-confirm"
+                      name="ice_hp_confirm"
+                      value={hpConfirm}
+                      onChange={(e) => setHpConfirm(e.target.value)}
                       tabIndex={-1}
-                      autoComplete="new-password"
+                      autoComplete="off"
                       aria-hidden="true"
                     />
                   </div>
@@ -505,7 +750,7 @@ export default function QuotePage() {
                         id="name"
                         name="name"
                         required
-                        maxLength={120}
+                        maxLength={100}
                         autoComplete="name"
                         value={name}
                         onChange={(e) => setName(e.target.value)}
@@ -528,7 +773,7 @@ export default function QuotePage() {
                           id="phone"
                           name="phone"
                           required
-                          maxLength={40}
+                          maxLength={35}
                           autoComplete="tel"
                           value={phone}
                           onChange={(e) => setPhone(e.target.value)}
@@ -567,7 +812,8 @@ export default function QuotePage() {
                         htmlFor="projectType"
                         className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5"
                       >
-                        What are you building? <span className="text-red-600">*</span>
+                        What are you building?{" "}
+                        <span className="text-red-600">*</span>
                       </label>
                       <div className="relative">
                         <select
@@ -575,7 +821,9 @@ export default function QuotePage() {
                           name="projectType"
                           required
                           value={projectType}
-                          onChange={(e) => setProjectTypeOverride(e.target.value)}
+                          onChange={(e) =>
+                            setProjectTypeOverride(e.target.value)
+                          }
                           className="w-full border border-gray-300 rounded-lg px-4 py-3 text-charcoal bg-gray-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-forest-600 focus:border-forest-600 transition-colors appearance-none pr-10"
                         >
                           <option value="" disabled>
@@ -612,15 +860,17 @@ export default function QuotePage() {
                           <span className="text-red-600">*</span>
                         </label>
                         <span className="text-xs text-gray-500 tabular-nums">
-                          {description.length}/2000
+                          {description.length}/{MAX_DESCRIPTION_LENGTH}
                         </span>
                       </div>
                       <textarea
                         id="description"
                         name="description"
                         required
-                        maxLength={2000}
-                        rows={showEstimatorBadge ? 9 : 5}
+                        maxLength={MAX_DESCRIPTION_LENGTH}
+                        rows={
+                          showEstimatorBadge || showQuoteListBadge ? 10 : 5
+                        }
                         value={description}
                         onChange={(e) => setDescriptionOverride(e.target.value)}
                         placeholder="Dimensions, preferred cedar species/grade, board lengths, timeline, or paste a list from our material estimators..."
@@ -651,6 +901,13 @@ export default function QuotePage() {
                       />
                     </div>
 
+                    {/* Cloudflare Turnstile (renders null cleanly when site key is unset) */}
+                    <TurnstileWidget
+                      action="quote"
+                      onToken={handleTurnstileToken}
+                      resetSignal={turnstileReset}
+                    />
+
                     {error && (
                       <div
                         role="alert"
@@ -663,11 +920,15 @@ export default function QuotePage() {
                     <div className="pt-2">
                       <button
                         type="submit"
-                        disabled={sending}
+                        disabled={
+                          sending || (turnstileRequired && !turnstileToken)
+                        }
                         className="w-full bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-forest-900 py-4 px-6 rounded-lg font-[family-name:var(--font-heading)] font-bold tracking-wider uppercase text-lg transition-colors shadow-sm flex justify-center items-center gap-2 cursor-pointer disabled:cursor-not-allowed"
                       >
                         <span>
-                          {sending ? "Sending Quote Request..." : "Send Quote Request"}
+                          {sending
+                            ? "Sending Quote Request..."
+                            : "Send Quote Request"}
                         </span>
                         {!sending && (
                           <svg
@@ -687,9 +948,9 @@ export default function QuotePage() {
                         )}
                       </button>
                       <p className="text-xs text-gray-500 text-center mt-3 leading-relaxed">
-                        We use your contact info only to prepare and follow up on
-                        your lumber quote &mdash; never sold to third parties. See
-                        our{" "}
+                        We use your contact info only to prepare and follow up
+                        on your lumber quote &mdash; never sold to third
+                        parties. See our{" "}
                         <Link
                           href="/privacy"
                           className="underline hover:text-forest-800"
@@ -712,7 +973,7 @@ export default function QuotePage() {
             )}
           </div>
 
-          {/* Yard Contact & Trust Sidebar */}
+          {/* Yard Contact, Delivery Planner & Trust Sidebar */}
           <aside className="lg:col-span-4 space-y-6">
             <div className="bg-forest-900 text-white rounded-2xl p-6 sm:p-7 shadow-md">
               <p className="text-amber-400 text-xs font-bold uppercase tracking-[3px] mb-2">
@@ -722,8 +983,8 @@ export default function QuotePage() {
                 Prefer to Call?
               </h2>
               <p className="text-forest-100 text-sm leading-relaxed mb-4">
-                Have board dimensions in hand or need same-day stock checks? Call
-                our Elgin lumber yard directly.
+                Have board dimensions in hand or need same-day stock checks?
+                Call our Elgin lumber yard directly.
               </p>
               <a
                 href="tel:+15418051190"
@@ -750,11 +1011,15 @@ export default function QuotePage() {
                   <ul className="space-y-1 text-forest-100">
                     <li className="flex justify-between gap-2">
                       <span>Mon &ndash; Fri</span>
-                      <span className="font-medium text-white">8:00 AM &ndash; 5:00 PM</span>
+                      <span className="font-medium text-white">
+                        8:00 AM &ndash; 5:00 PM
+                      </span>
                     </li>
                     <li className="flex justify-between gap-2">
                       <span>Saturday</span>
-                      <span className="font-medium text-white">9:00 AM &ndash; 2:00 PM</span>
+                      <span className="font-medium text-white">
+                        9:00 AM &ndash; 2:00 PM
+                      </span>
                     </li>
                     <li className="flex justify-between gap-2">
                       <span>Sunday</span>
@@ -764,6 +1029,15 @@ export default function QuotePage() {
                 </div>
               </div>
             </div>
+
+            {/* Compact Regional Delivery Distance & Highway Guidance */}
+            <DeliveryPlannerCard
+              compact
+              initialQuery={delivery}
+              onSelectLocation={(locationLabel) =>
+                setDeliveryOverride(locationLabel)
+              }
+            />
 
             <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm space-y-4">
               <h3 className="font-[family-name:var(--font-heading)] text-lg font-bold text-charcoal uppercase tracking-wide">
@@ -775,8 +1049,8 @@ export default function QuotePage() {
                     1
                   </span>
                   <span>
-                    We check current Elgin yard inventory and mill pricing for
-                    your exact dimensions and grade.
+                    We check current Elgin yard availability and mill pricing
+                    for your exact dimensions and grade.
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
@@ -805,6 +1079,12 @@ export default function QuotePage() {
                   className="block text-sm font-semibold text-forest-800 hover:text-amber-700 transition-colors"
                 >
                   Need help counting materials? Try our Free Estimators &rarr;
+                </Link>
+                <Link
+                  href="/visualizer"
+                  className="block text-sm font-semibold text-forest-800 hover:text-amber-700 transition-colors"
+                >
+                  Compare cedar profiles in our Cedar Visualizer &rarr;
                 </Link>
                 <Link
                   href="/specialty-orders"

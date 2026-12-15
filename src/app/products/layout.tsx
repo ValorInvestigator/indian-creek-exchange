@@ -5,7 +5,7 @@ const SITE_URL = "https://www.indian-creek-exchange.com";
 const PAGE_TITLE = "Cedar Lumber & Building Products";
 const FULL_TITLE = `${PAGE_TITLE} | Indian Creek Exchange`;
 const PAGE_DESCRIPTION =
-  "Browse 50+ mill-direct cedar lumber products in Elgin, OR: fencing, bevel lap siding, cedar & redwood decking, heavy timbers, paneling, and custom milling.";
+  "Browse 60+ mill-direct cedar & specialty wood products in Elgin, OR: heavy timbers, bevel lap siding, Alaskan Yellow Cedar, decking, fencing, poplar & pine.";
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,
@@ -97,12 +97,12 @@ const offerCatalogJsonLd = {
     },
     {
       "@type": "OfferCatalog",
-      name: "Custom Milling, Cedar Builds & Delivery",
+      name: "Custom Milling, Cedar Builds & Wood Care",
       url: `${SITE_URL}/products#custom`,
     },
     {
       "@type": "OfferCatalog",
-      name: "Pine Pattern & Blue Stain Specialty",
+      name: "Pine Pattern, Poplar & Blue Stain Specialty",
       url: `${SITE_URL}/products#specialty`,
     },
   ],

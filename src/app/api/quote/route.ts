@@ -1,8 +1,8 @@
 import { Resend } from "resend";
 import { NextResponse } from "next/server";
 import {
+  checkDistributedRateLimit,
   isBotSubmission,
-  isRateLimited,
   isValidEmail,
   isValidPhone,
   parseJsonBody,
@@ -10,7 +10,10 @@ import {
   sanitizeHtml,
   sanitizePlainText,
   verifyRequestOrigin,
+  verifyTurnstileToken,
 } from "@/lib/form-security";
+
+const MAX_BODY_BYTES = 16384;
 
 const DEFAULT_QUOTE_RECIPIENTS = [
   "kennonlumber@gmail.com",
@@ -37,6 +40,7 @@ function getQuoteRecipients(): string[] {
 
 export async function POST(request: Request) {
   try {
+    // 1. Origin & Content-Type check BEFORE reading body
     if (!verifyRequestOrigin(request)) {
       return NextResponse.json(
         { error: "Invalid request origin or content type." },
@@ -44,7 +48,38 @@ export async function POST(request: Request) {
       );
     }
 
-    const parsed = await parseJsonBody(request, 16384);
+    // 2. Declared Content-Length pre-check BEFORE reading body
+    const contentLengthHeader = request.headers.get("content-length");
+    if (contentLengthHeader) {
+      const declaredLength = Number(contentLengthHeader);
+      if (Number.isFinite(declaredLength) && declaredLength > MAX_BODY_BYTES) {
+        return NextResponse.json(
+          { error: "Request payload is too large." },
+          { status: 413 }
+        );
+      }
+    }
+
+    // 3. Distributed rate limit check BEFORE parsing JSON body
+    const rateLimit = await checkDistributedRateLimit({
+      request,
+      bucket: "quote",
+      limit: 5,
+      windowSec: 600,
+      failClosed: false,
+    });
+    if (!rateLimit.allowed) {
+      return NextResponse.json(
+        {
+          error:
+            "Too many requests. Please call our Elgin yard directly at (541) 805-1190.",
+        },
+        { status: 429 }
+      );
+    }
+
+    // 4. Bounded JSON body parse
+    const parsed = await parseJsonBody(request, MAX_BODY_BYTES);
     if (!parsed.ok) {
       return NextResponse.json(
         { error: parsed.error },
@@ -54,9 +89,27 @@ export async function POST(request: Request) {
 
     const body = parsed.data;
 
-    // Silently accept bot submissions before rate limiting so no conversion fires and no email sends.
+    // 5. Silently accept honeypot bot submissions so no conversion fires and no email sends
     if (isBotSubmission(body)) {
       return NextResponse.json({ success: true, ignored: true });
+    }
+
+    // 6. Cloudflare Turnstile verification (skipped gracefully when env vars are not configured)
+    const turnstile = await verifyTurnstileToken({
+      token: body.turnstileToken,
+      request,
+      expectedAction: "quote",
+      requireConfigured: false,
+    });
+    if (!turnstile.ok) {
+      return NextResponse.json(
+        {
+          error:
+            turnstile.error ??
+            "Verification failed. Please complete the check and try again.",
+        },
+        { status: 400 }
+      );
     }
 
     // Validate raw inputs BEFORE HTML escaping
@@ -89,16 +142,6 @@ export async function POST(request: Request) {
       );
     }
 
-    if (isRateLimited(request)) {
-      return NextResponse.json(
-        {
-          error:
-            "Too many requests. Please call our Elgin yard directly at (541) 805-1190.",
-        },
-        { status: 429 }
-      );
-    }
-
     const resend = getResend();
     if (!resend) {
       console.error("Quote route error: RESEND_API_KEY is not configured.");
@@ -115,13 +158,13 @@ export async function POST(request: Request) {
     const subjectName = sanitizeHeader(body.name, 80);
     const subjectProject = sanitizeHeader(body.projectType, 80);
 
-    // HTML-escaped values
+    // HTML-escaped values (description raised to 4000 chars for multi-SKU Quote Lists & BOMs)
     const nameHtml = sanitizeHtml(body.name, 100);
     const phoneHtml = sanitizeHtml(body.phone, 35);
     const emailHtml = sanitizeHtml(body.email, 254);
     const projectTypeHtml = sanitizeHtml(body.projectType, 100);
     const deliveryHtml = sanitizeHtml(body.delivery, 200);
-    const descriptionHtml = sanitizeHtml(body.description, 2000);
+    const descriptionHtml = sanitizeHtml(body.description, 4000);
 
     const utmSourceHtml = sanitizeHtml(body.utm_source, 100);
     const utmMediumHtml = sanitizeHtml(body.utm_medium, 100);
@@ -148,7 +191,7 @@ export async function POST(request: Request) {
     const projectTypeText = sanitizePlainText(body.projectType, 100);
     const deliveryText =
       sanitizePlainText(body.delivery, 200) || "Not provided";
-    const descriptionText = sanitizePlainText(body.description, 2000);
+    const descriptionText = sanitizePlainText(body.description, 4000);
 
     const attributionLines = [
       sanitizePlainText(body.utm_source, 100)

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { locations } from "@/lib/locations";
+import DeliveryPlannerCard from "@/components/ui/DeliveryPlannerCard";
 
 const SITE_URL = "https://www.indian-creek-exchange.com";
 
@@ -86,7 +87,10 @@ export default function ContactPage() {
       </section>
 
       {/* Contact Info & Verified Google Maps Embed */}
-      <section className="py-16 bg-white border-b border-gray-200">
+      <section
+        id="directions"
+        className="scroll-mt-32 py-16 bg-white border-b border-gray-200"
+      >
         <div className="max-w-7xl mx-auto px-4 grid lg:grid-cols-2 gap-12 items-start">
           {/* Yard Information */}
           <div>
@@ -178,7 +182,7 @@ export default function ContactPage() {
             <div className="rounded-xl overflow-hidden shadow-lg border border-gray-200 bg-white">
               <iframe
                 title="Indian Creek Exchange — 810 Inkwood St, Elgin, OR 97827"
-                src="https://maps.google.com/maps?q=810+Inkwood+St,+Elgin,+OR+97827&t=&z=16&ie=UTF8&iwloc=&output=embed"
+                src="https://www.google.com/maps?q=810+Inkwood+St,+Elgin,+OR+97827&output=embed"
                 width="100%"
                 height="440"
                 style={{ border: 0 }}
@@ -207,8 +211,31 @@ export default function ContactPage() {
         </div>
       </section>
 
+      {/* Regional Delivery Distance & Highway Route Planner */}
+      <section
+        id="delivery-planner"
+        className="scroll-mt-32 py-12 bg-offwhite border-b border-gray-200"
+      >
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="max-w-3xl mb-6">
+            <p className="text-xs font-bold uppercase tracking-wider text-forest-700 mb-2">
+              Distance &amp; Highway Lookup
+            </p>
+            <h2 className="font-[family-name:var(--font-heading)] text-2xl sm:text-3xl font-bold text-charcoal uppercase tracking-wide">
+              Check Mileage, Drive Time &amp; Delivery Notes from Elgin
+            </h2>
+            <p className="mt-2 text-gray-600 text-sm sm:text-base leading-relaxed">
+              Enter your town or ZIP code across Eastern Oregon and SE
+              Washington to check highway distance, flatbed delivery guidance,
+              and seasonal pass notes from our yard at 810 Inkwood St.
+            </p>
+          </div>
+          <DeliveryPlannerCard compact />
+        </div>
+      </section>
+
       {/* Service & Delivery Radius Card */}
-      <section className="py-16 bg-offwhite">
+      <section id="service-area" className="scroll-mt-32 py-16 bg-offwhite">
         <div className="max-w-7xl mx-auto px-4">
           <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
             <div className="p-6 sm:p-10 border-b border-gray-200">
@@ -271,7 +298,7 @@ export default function ContactPage() {
                   href="/quote"
                   className="bg-amber-500 hover:bg-amber-400 text-forest-900 px-6 py-2.5 rounded-lg font-bold text-xs uppercase tracking-wider transition-colors"
                 >
-                  Ask About Delivery Rates
+                  Request a Delivery Quote
                 </Link>
               </div>
             </div>
