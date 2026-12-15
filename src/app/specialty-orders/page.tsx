@@ -454,7 +454,7 @@ export default function SpecialtyOrdersPage() {
             <p className="text-gray-600 text-sm leading-relaxed">
               Our yard at 810 Inkwood St in Elgin is the storefront. The mill
               supply chain behind it has no volume ceiling &mdash; Western Red
-              Cedar, Incense Cedar, Redwood, and Douglas Fir.
+              Cedar, Incense Cedar, Redwood, and Specialty Pine.
             </p>
           </div>
 

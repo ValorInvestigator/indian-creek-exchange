@@ -265,17 +265,11 @@ const PRODUCT_CATEGORIES: ProductCategory[] = [
   {
     id: "decking",
     shortLabel: "Decking",
-    name: "Cedar & Red Grandis Decking",
+    name: "Cedar & Redwood Decking",
     quoteProject: "Cedar Decking",
     description:
-      "From architectural knotty Incense Cedar and Redwood to premium knot-free 5/4 Red Grandis FAS hardwood decking — surfaced, kiln-dried, and ready to install.",
+      "Architectural knotty Incense Cedar, #3 & Better cedar, and California Redwood decking — surfaced, kiln-dried, and ready for Eastern Oregon decks and wrap-around porches.",
     items: [
-      {
-        name: "5/4 Red Grandis FAS S4S EE Decking",
-        description:
-          "Kiln-dried, virtually knot-free Red Grandis FAS hardwood decking with eased edges — rich rose-mahogany tone and exceptional dimensional stability",
-        keywords: "red grandis hardwood fas s4s ee decking",
-      },
       {
         name: "5/4x6 Incense Cedar #3 & Btr Decking (S4S)",
         description:
@@ -317,10 +311,6 @@ const PRODUCT_CATEGORIES: ProductCategory[] = [
       {
         src: "/images/products/deck-boards.jpg",
         alt: "Close-up of surfaced cedar deck boards ready for staining",
-      },
-      {
-        src: "/images/products/redgrandis-decking.jpg",
-        alt: "5/4 Red Grandis FAS S4S eased-edge hardwood decking finish",
       },
       {
         src: "/images/yard/ICE-8.jpg",
@@ -408,49 +398,13 @@ const PRODUCT_CATEGORIES: ProductCategory[] = [
     ],
   },
   {
-    id: "framing",
-    shortLabel: "Framing & Builds",
-    name: "Framing, Structural & Specialty Builds",
-    quoteProject: "Cabin Package",
+    id: "custom",
+    shortLabel: "Custom & Builds",
+    name: "Custom Milling, Cedar Builds & Delivery",
+    quoteProject: "Custom Milling",
     description:
-      "Structural Douglas Fir dimensional framing lumber, T1-11 exterior siding panels, mill-direct cedar packages for raised garden beds and chicken coops, custom milling, and flatbed delivery across Eastern Oregon & SE Washington.",
+      "Mill-direct cedar packages for cabins, raised garden beds, chicken coops, and outbuildings, plus custom milling, resawing, and flatbed delivery across Eastern Oregon & SE Washington.",
     items: [
-      {
-        name: "2x4 Douglas Fir Framing",
-        description:
-          "Kiln-dried Douglas Fir 2x4 structural studs, plates, and general wall framing lumber",
-        keywords: "doug fir df framing studs 2x4",
-      },
-      {
-        name: "2x6 Douglas Fir Framing",
-        description:
-          "Douglas Fir 2x6 exterior wall studs and energy-efficient mountain cabin framing",
-        keywords: "doug fir df framing 2x6",
-      },
-      {
-        name: "2x8 Douglas Fir Framing",
-        description:
-          "Douglas Fir 2x8 structural floor joists, deck framing joists, and roof rafters",
-        keywords: "doug fir df joists rafters 2x8",
-      },
-      {
-        name: "2x10 Douglas Fir Framing",
-        description:
-          "Heavy Douglas Fir 2x10 long-span joists, roof rafters, and stair stringers",
-        keywords: "doug fir df framing 2x10",
-      },
-      {
-        name: "2x12 Douglas Fir Framing",
-        description:
-          "Extra-heavy Douglas Fir 2x12 structural headers, beams, and heavy load stringers",
-        keywords: "doug fir df framing 2x12",
-      },
-      {
-        name: "T1-11 Structural Siding Panels",
-        description:
-          "Grooved exterior T1-11 structural siding panels ideal for shops, barns, sheds, and outbuildings",
-        keywords: "t1-11 t111 plywood siding shed barn",
-      },
       {
         name: "Cedar Raised Garden Beds",
         description:
@@ -460,13 +414,13 @@ const PRODUCT_CATEGORIES: ProductCategory[] = [
       {
         name: "Chicken Coops & Outbuilding Materials",
         description:
-          "Complete mill-direct cedar framing, siding, and trim lumber packages for backyard coops, woodsheds, and ranch structures",
+          "Complete mill-direct cedar siding, posts, and trim lumber packages for backyard coops, woodsheds, and ranch structures",
         keywords: "chicken coop shed outbuilding diy",
       },
       {
         name: "Custom Milling & Resawing",
         description:
-          "Custom siding profiles, resawing, and specialty dimension cuts milled to your contractor or architectural specs",
+          "Custom cedar siding profiles, resawing, and specialty dimension cuts milled to your contractor or architectural specs",
         keywords: "custom milling resaw millwork",
       },
       {
@@ -478,16 +432,8 @@ const PRODUCT_CATEGORIES: ProductCategory[] = [
     ],
     gallery: [
       {
-        src: "/images/products/df-framing.jpg",
-        alt: "Kiln-dried Douglas Fir framing lumber stocked for structural builds",
-      },
-      {
-        src: "/images/products/t111-siding.jpg",
-        alt: "T1-11 structural grooved exterior siding panels for barns and sheds",
-      },
-      {
         src: "/images/products/cabin-exterior.jpg",
-        alt: "Custom cabin exterior framed and clad with mill-direct Pacific Northwest lumber",
+        alt: "Custom cabin exterior built with mill-direct Pacific Northwest cedar",
       },
       {
         src: "/images/products/garden-bed.jpg",
@@ -496,6 +442,10 @@ const PRODUCT_CATEGORIES: ProductCategory[] = [
       {
         src: "/images/products/chicken-coop.jpg",
         alt: "Backyard chicken coop crafted with mill-direct cedar lumber",
+      },
+      {
+        src: "/images/yard/ICE-11.jpg",
+        alt: "Custom-milled cedar bundles staged for regional flatbed delivery in Elgin",
       },
     ],
   },
@@ -588,14 +538,6 @@ const YARD_VIDEOS: YardVideo[] = [
     quoteProject: "Cedar Fencing",
   },
   {
-    slug: "2x4-doug-fir-framing",
-    title: "2×4 Douglas Fir Framing",
-    categoryTag: "Framing",
-    caption:
-      "Straight, clean 2×4 Douglas Fir structural framing lumber stacked and ready to load.",
-    quoteProject: "Cabin Package",
-  },
-  {
     slug: "2x4-cedar-fence-rails",
     title: "2×4 Incense Cedar Fence Rails",
     categoryTag: "Fencing",
@@ -618,14 +560,6 @@ const YARD_VIDEOS: YardVideo[] = [
     caption:
       "Full-length 4×4 Western Cedar fence and pergola posts stocked in volume at our Elgin yard.",
     quoteProject: "Cedar Fencing",
-  },
-  {
-    slug: "5-4-red-grandis-decking",
-    title: "5/4 Red Grandis FAS Decking",
-    categoryTag: "Hardwood Decking",
-    caption:
-      "Knot-free 5/4 Red Grandis FAS S4S eased-edge hardwood decking showing rich rose-mahogany grain.",
-    quoteProject: "Cedar Decking",
   },
   {
     slug: "5-4x6-cedar-decking",
@@ -668,7 +602,6 @@ const COMMON_GRADES = [
   "All",
   "Clear",
   "STK",
-  "FAS",
   "Pecky",
   "Standard",
   "Premium",
@@ -697,7 +630,6 @@ export default function ProductsPage() {
         if (match) dims.add(match[1]);
         const inchMatch = item.name.match(/^(\d+")\s+Pine/i);
         if (inchMatch) dims.add(inchMatch[1]);
-        if (item.name.startsWith("5/4 Red Grandis")) dims.add("5/4");
       });
     });
     return ["All", ...Array.from(dims).sort()];
@@ -877,9 +809,10 @@ export default function ProductsPage() {
             Cedar &amp; Lumber Products
           </h1>
           <p className="mt-4 text-forest-100 text-lg md:text-xl max-w-3xl leading-relaxed">
-            50+ cedar, redwood, Red Grandis, and Douglas Fir products stocked
-            on site at mill-direct pricing &mdash; from rough-sawn timbers and
-            fencing to precision-milled bevel lap siding and decking.
+            50+ Western Red Cedar, Incense Cedar, redwood, and specialty pine
+            products stocked on site at mill-direct pricing &mdash; from
+            rough-sawn timbers and fencing to precision-milled bevel lap siding
+            and decking.
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-4">
             <Link
@@ -893,7 +826,7 @@ export default function ProductsPage() {
               onClick={(e) => handleScrollToSection(e, "yard-videos")}
               className="border-2 border-white/60 hover:border-amber-300 text-white hover:text-amber-300 px-6 py-3 rounded font-[family-name:var(--font-heading)] font-bold tracking-wider uppercase text-sm transition-colors"
             >
-              Watch Yard Video Previews (10)
+              Watch Yard Video Previews ({YARD_VIDEOS.length})
             </a>
             <a
               href="tel:+15418051190"
@@ -968,7 +901,7 @@ export default function ProductsPage() {
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search (e.g. lap siding, 4x4, red grandis, doug fir)..."
+                placeholder="Search (e.g. lap siding, 4x4, decking, bevel, pecky)..."
                 className="w-full bg-forest-800 text-white placeholder:text-forest-300 text-sm rounded-lg pl-9 pr-3 py-2 border border-forest-700 focus:border-amber-400 focus:ring-1 focus:ring-amber-400 outline-none"
               />
             </div>
@@ -1297,13 +1230,12 @@ export default function ProductsPage() {
             </h2>
             <p className="text-gray-700 text-base sm:text-lg leading-relaxed">
               No stock photos &mdash; inspect real grain, tight knots, bevel
-              tapers, and mill finishes on the exact cedar, Red Grandis, pine,
-              and Douglas Fir boards stacked in our yard. Click any preview to
-              play.
+              tapers, and mill finishes on the exact cedar and pine boards
+              stacked in our yard. Click any preview to play.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {YARD_VIDEOS.map((video) => {
               const isPlaying = Boolean(playingVideos[video.slug]);
               return (

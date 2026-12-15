@@ -30,7 +30,7 @@ export const locations: ServiceLocation[] = [
     keywords:
       "lumber yard Elgin OR, Elgin cedar lumber, local cedar mill Elgin, cedar fence boards Elgin Oregon, building materials 97827",
     localContext:
-      "Right here in Elgin along the Grande Ronde River and Highway 82, Indian Creek Exchange is your neighborhood mill-direct lumber yard. Whether you are replacing ranch perimeter fencing after a hard Union County winter, rebuilding a porch deck, or framing an outbuilding off Cricket Flat, pull directly into our yard to inspect bundles in person and load mill-direct cedar and Douglas Fir with zero retail markup.",
+      "Right here in Elgin along the Grande Ronde River and Highway 82, Indian Creek Exchange is your neighborhood mill-direct cedar yard. Whether you are replacing ranch perimeter fencing after a hard Union County winter, rebuilding a porch deck, or siding an outbuilding off Cricket Flat, pull directly into our yard to inspect bundles in person and load mill-direct Western Red and Incense Cedar with zero retail markup.",
     deliveryNote:
       "Same-day pickup at 810 Inkwood St with forklift loading onto trucks and trailers, plus local flatbed delivery across Elgin, Imbler, and Summerville.",
     headlineLocation: "Elgin, OR",
@@ -46,7 +46,7 @@ export const locations: ServiceLocation[] = [
     keywords:
       "cedar fencing supply La Grande, cedar lumber La Grande, deck boards La Grande OR, lumber yard near La Grande, cedar siding Island City",
     localContext:
-      "Just 20 minutes north of La Grande and Island City on OR-82, local contractors and homeowners across the Grande Ronde Valley make the quick run to Elgin to skip retail markups and picked-over racks. Strong valley winds and steep freeze-thaw swings punish bargain pine fencing and soft decking—our Western Red Cedar, Incense Cedar, and structural Douglas Fir are graded to hold straight through decades of Eastern Oregon weather.",
+      "Just 20 minutes north of La Grande and Island City on OR-82, local contractors and homeowners across the Grande Ronde Valley make the quick run to Elgin to skip retail markups and picked-over racks. Strong valley winds and steep freeze-thaw swings punish bargain softwood fencing and decking—our Western Red Cedar, Incense Cedar, and heavy cedar timbers are graded to hold straight through decades of Eastern Oregon weather.",
     deliveryNote:
       "Quick 20-minute pickup up OR-82 or scheduled flatbed delivery directly to residential driveways and job sites across La Grande, Island City, Union, and Cove.",
     headlineLocation: "La Grande, OR",
@@ -94,7 +94,7 @@ export const locations: ServiceLocation[] = [
     keywords:
       "fence and lumber Baker City, cedar lumber Baker City OR, building materials Baker City, deck boards Baker County, Halfway OR lumber",
     localContext:
-      "From historic porch restorations in Baker City to ranch fencing across Baker Valley, Haines, and Halfway, Baker County projects face dry high-desert summers and sub-zero Elkhorn winters that split inferior lumber. Making the one-hour drive up I-84 and OR-82—or booking a project delivery—delivers substantial mill-direct savings on full fence runs, cedar and Red Grandis decking, and structural beams.",
+      "From historic porch restorations in Baker City to ranch fencing across Baker Valley, Haines, and Halfway, Baker County projects face dry high-desert summers and sub-zero Elkhorn winters that split inferior lumber. Making the one-hour drive up I-84 and OR-82—or booking a project delivery—delivers substantial mill-direct savings on full fence runs, cedar and redwood decking, and heavy cedar beams.",
     deliveryNote:
       "Easy forklift trailer loading in Elgin one hour north of Baker City, plus scheduled flatbed delivery across Baker City, Haines, Sumpter, and Baker County on bulk orders.",
     headlineLocation: "Baker City, OR",
@@ -110,7 +110,7 @@ export const locations: ServiceLocation[] = [
     keywords:
       "Pendleton OR lumber, cedar fencing Pendleton, deck packages Pendleton, Hermiston cedar lumber, Umatilla County building supply",
     localContext:
-      "Across Pendleton, Pilot Rock, Athena, and Hermiston, triple-digit Columbia Basin heat and dry canyon winds quickly cup thin retail fence boards and warp cheap framing. Fencing crews and homeowners throughout Umatilla County source mill-direct Western Red and Incense Cedar pickets, solid posts, and dense decking from our Elgin yard for cleaner boards at direct-from-mill unit pricing.",
+      "Across Pendleton, Pilot Rock, Athena, and Hermiston, triple-digit Columbia Basin heat and dry canyon winds quickly cup thin retail fence boards and warp cheap lumber. Fencing crews and homeowners throughout Umatilla County source mill-direct Western Red and Incense Cedar pickets, solid posts, and dense decking from our Elgin yard for cleaner boards at direct-from-mill unit pricing.",
     deliveryNote:
       "Direct pickup over Tollgate (OR-204) or I-84/OR-82, with regional flatbed delivery available to Pendleton, Athena, Weston, and Hermiston for bulk and contractor orders.",
     headlineLocation: "Pendleton, OR",
@@ -126,7 +126,7 @@ export const locations: ServiceLocation[] = [
     keywords:
       "fencing materials Walla Walla, cedar lumber Walla Walla WA, pergola timbers Walla Walla, cedar decking College Place, vineyard lumber WA",
     localContext:
-      "Walla Walla, College Place, and Milton-Freewater custom homebuilders, homeowners, and estate wineries choose true Western Red Cedar and Red Grandis hardwood for architectural pergolas, privacy fencing, tongue-and-groove soffits, and entertaining decks. Just over the Blue Mountains via Tollgate, our mill-direct yard gives Washington builders higher-grade lumber at prices big-box yards cannot match.",
+      "Walla Walla, College Place, and Milton-Freewater custom homebuilders, homeowners, and estate wineries choose true Western Red Cedar, Incense Cedar, and California Redwood for architectural pergolas, privacy fencing, tongue-and-groove soffits, and entertaining decks. Just over the Blue Mountains via Tollgate, our mill-direct yard gives Washington builders higher-grade cedar at prices big-box yards cannot match.",
     deliveryNote:
       "Straightforward 75-minute run over OR-204 for trailer pickup, or coordinated flatbed delivery into Walla Walla, College Place, Waitsburg, and Milton-Freewater on bulk loads.",
     headlineLocation: "Walla Walla, WA",

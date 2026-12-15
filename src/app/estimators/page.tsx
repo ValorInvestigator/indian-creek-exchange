@@ -397,7 +397,7 @@ function DeckEstimator() {
       detail: `${deckRows} rows running parallel to house (5.625" coverage incl. 1/8" gap + 10% waste)`,
     },
     {
-      name: "2×8 Joists (Douglas Fir or Incense Cedar)",
+      name: "2×8 Deck Joists (Cedar)",
       quantity: joistLF,
       unit: "linear ft",
       category: "Lumber & Decking",
@@ -686,7 +686,7 @@ function DeckEstimator() {
           "Lumber and 5/4×6 cedar decking quantities include a 10% cutting and trim waste allowance.",
           "Post lengths include 36\" below grade for Eastern Oregon frost footings. Check Union, Wallowa, or your local county building department for span tables and snow-load requirements.",
           "Guardrails, balusters, and 2×12 stair stringers are project-specific — mention your stair count and railing sides when requesting a quote.",
-          `All Western Red Cedar decking, 4×10 beams, and Douglas Fir framing are priced mill-direct from our Elgin yard at 810 Inkwood St. Call ${TRACKED_PHONE_NUMBER} for current stock lengths.`,
+          `All Western Red Cedar decking, 4×10 beams, and cedar deck framing lumber are priced mill-direct from our Elgin yard at 810 Inkwood St. Call ${TRACKED_PHONE_NUMBER} for current stock lengths.`,
         ]}
       />
     </div>

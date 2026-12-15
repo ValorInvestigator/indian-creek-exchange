@@ -92,7 +92,7 @@ export default function TermsOfServicePage() {
             noted as full rough-sawn dimensions. Surfaced (S4S or S1S2E) lumber
             measures smaller in finished width and thickness according to
             standard Western lumber grading rules. Natural Western Red Cedar,
-            Incense Cedar, Red Grandis, and Douglas Fir inherently vary in
+            Incense Cedar, Redwood, and Pine inherently vary in
             color, grain, heartwood/sapwood tone, tight knots, moisture content,
             and minor surface checking. Natural wood variation within the
             purchased grade specification does not constitute a product defect.

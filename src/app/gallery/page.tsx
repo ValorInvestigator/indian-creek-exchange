@@ -289,13 +289,6 @@ const YARD_VIDEO_REELS: YardVideoReel[] = [
     quoteProject: "Cedar Fencing",
   },
   {
-    slug: "2x4-doug-fir-framing",
-    title: "2×4 Douglas Fir Framing",
-    tag: "Framing",
-    caption: "Kiln-dried 2×4 Douglas Fir structural wall framing studs.",
-    quoteProject: "Cabin Package",
-  },
-  {
     slug: "2x4-cedar-fence-rails",
     title: "2×4 Incense Cedar Fence Rails",
     tag: "Fencing",
@@ -315,13 +308,6 @@ const YARD_VIDEO_REELS: YardVideoReel[] = [
     tag: "Fencing & Posts",
     caption: "Naturally rot-resistant 4×4 Western Cedar fence and pergola posts.",
     quoteProject: "Cedar Fencing",
-  },
-  {
-    slug: "5-4-red-grandis-decking",
-    title: "5/4 Red Grandis FAS Decking",
-    tag: "Hardwood Decking",
-    caption: "Knot-free 5/4 Red Grandis FAS S4S eased-edge hardwood decking.",
-    quoteProject: "Cedar Decking",
   },
   {
     slug: "5-4x6-cedar-decking",

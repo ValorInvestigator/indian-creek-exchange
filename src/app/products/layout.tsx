@@ -5,7 +5,7 @@ const SITE_URL = "https://www.indian-creek-exchange.com";
 const PAGE_TITLE = "Cedar Lumber & Building Products";
 const FULL_TITLE = `${PAGE_TITLE} | Indian Creek Exchange`;
 const PAGE_DESCRIPTION =
-  "Browse 50+ mill-direct cedar & lumber products in Elgin, OR: fencing, bevel lap siding, cedar & Red Grandis decking, timbers, and Douglas Fir framing.";
+  "Browse 50+ mill-direct cedar lumber products in Elgin, OR: fencing, bevel lap siding, cedar & redwood decking, heavy timbers, paneling, and custom milling.";
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,
@@ -57,7 +57,7 @@ const breadcrumbJsonLd = {
 const offerCatalogJsonLd = {
   "@context": "https://schema.org",
   "@type": "OfferCatalog",
-  name: "Indian Creek Exchange Cedar & Lumber Product Catalog",
+  name: "Indian Creek Exchange Cedar Lumber Product Catalog",
   url: `${SITE_URL}/products`,
   description: PAGE_DESCRIPTION,
   provider: {
@@ -87,7 +87,7 @@ const offerCatalogJsonLd = {
     },
     {
       "@type": "OfferCatalog",
-      name: "Cedar, Redwood & Red Grandis Decking",
+      name: "Cedar & Redwood Decking",
       url: `${SITE_URL}/products#decking`,
     },
     {
@@ -97,8 +97,8 @@ const offerCatalogJsonLd = {
     },
     {
       "@type": "OfferCatalog",
-      name: "Framing, Structural & Specialty Builds",
-      url: `${SITE_URL}/products#framing`,
+      name: "Custom Milling, Cedar Builds & Delivery",
+      url: `${SITE_URL}/products#custom`,
     },
     {
       "@type": "OfferCatalog",

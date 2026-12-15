@@ -78,16 +78,16 @@ const localProducts = [
     cta: "Explore Siding",
   },
   {
-    title: "Cedar & Red Grandis Decking",
+    title: "Cedar & Redwood Decking",
     description:
-      "5/4x6 architectural knotty cedar, select clear cedar, and Red Grandis hardwood decking for long-lasting outdoor living spaces.",
+      "5/4x6 architectural knotty cedar, #3 & Better cedar, and California Redwood decking for long-lasting outdoor living spaces.",
     href: "/products#decking",
     cta: "Explore Decking",
   },
   {
-    title: "Heavy Timbers & Framing",
+    title: "Heavy Cedar Timbers & Beams",
     description:
-      "Rough-sawn cedar timbers, Douglas Fir structural framing, beams, and custom milling dimensions cut to your jobsite specs.",
+      "Rough-sawn Western Red and Incense Cedar timbers, exposed beams, and custom milling dimensions cut to your jobsite specs.",
     href: "/products#lumber",
     cta: "Explore Timbers",
   },

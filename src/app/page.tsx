@@ -61,9 +61,9 @@ const productCategories = [
     href: "/products#fencing",
   },
   {
-    name: "Cedar & Red Grandis Decking",
+    name: "Cedar & Redwood Decking",
     description:
-      "5/4x6 and 2x6 Incense Cedar, Redwood, and FAS Red Grandis hardwood decking.",
+      "5/4x6 and 2x6 Incense Cedar, Architectural Knotty Cedar, and California Redwood decking.",
     image: "/images/products/cedar-decking.jpg",
     alt: "Finished cedar deck built with mill-direct decking boards",
     href: "/products#decking",
@@ -77,12 +77,12 @@ const productCategories = [
     href: "/products#siding",
   },
   {
-    name: "Framing & Structural",
+    name: "Custom Milling & Cedar Builds",
     description:
-      "Douglas Fir 2x4 through 2x12 dimensional framing, T1-11 siding, and specialty build kits.",
-    image: "/images/products/df-framing.jpg",
-    alt: "Kiln-dried Douglas Fir framing lumber ready for structural builds",
-    href: "/products#framing",
+      "Custom resawing, raised garden beds, chicken coop & outbuilding cedar packages, and flatbed delivery.",
+    image: "/images/products/cabin-exterior.jpg",
+    alt: "Custom cabin exterior clad with mill-direct Pacific Northwest cedar",
+    href: "/products#custom",
   },
   {
     name: "Pine Pattern & Specialty",
@@ -97,7 +97,7 @@ const productCategories = [
 const trustSignals = [
   { label: "Mill-Direct Pricing", detail: "Direct from our mill partner" },
   { label: "Elgin, Oregon", detail: "Serving the Wallowas & beyond" },
-  { label: "50+ Products", detail: "Cedar, redwood & framing in stock" },
+  { label: "50+ Products", detail: "Cedar, redwood & pine in stock" },
   { label: "No Middlemen", detail: "You save on every board" },
 ] as const;
 
@@ -295,8 +295,8 @@ export default function Home() {
               <div className="p-6 flex flex-col flex-grow">
                 <p className="text-charcoal leading-relaxed mb-4 flex-grow">
                   Building or repairing a cabin in the Wallowas? We carry heavy
-                  beams, bevel lap siding, blue stain pine paneling, Douglas Fir
-                  framing, and decking &mdash; everything you need in one stop.
+                  cedar beams, bevel lap siding, blue stain pine paneling,
+                  timbers, and decking &mdash; everything you need in one stop.
                 </p>
                 <p className="text-forest-700 font-semibold text-sm mb-5">
                   The closest mill-direct cedar supplier to the Wallowa
@@ -323,8 +323,9 @@ export default function Home() {
             Our Products
           </h2>
           <p className="text-center text-gray-600 mb-12 max-w-2xl mx-auto">
-            Quality cedar, redwood, Red Grandis, and Douglas Fir building
-            materials stocked mill-direct at our yard in Elgin, Oregon.
+            Quality Western Red Cedar, Incense Cedar, Redwood, and specialty
+            pine building materials stocked mill-direct at our yard in Elgin,
+            Oregon.
           </p>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">

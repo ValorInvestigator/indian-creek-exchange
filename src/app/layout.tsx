@@ -180,10 +180,6 @@ const structuredData = {
           },
           {
             "@type": "Offer",
-            itemOffered: { "@type": "Product", name: "Red Grandis Decking" },
-          },
-          {
-            "@type": "Offer",
             itemOffered: { "@type": "Product", name: "Cedar Timbers & Beams" },
           },
           {
@@ -192,7 +188,7 @@ const structuredData = {
           },
           {
             "@type": "Offer",
-            itemOffered: { "@type": "Product", name: "Douglas Fir Framing" },
+            itemOffered: { "@type": "Product", name: "Custom Cedar Milling" },
           },
         ],
       },

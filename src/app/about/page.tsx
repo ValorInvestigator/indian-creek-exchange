@@ -103,8 +103,8 @@ export default function AboutPage() {
             </p>
             <p>
               The result is true mill-direct pricing &mdash; what you pay
-              reflects real Western Red Cedar, Incense Cedar, and structural
-              Douglas Fir value, not corporate overhead. Volume contractor rates
+              reflects real Western Red Cedar, Incense Cedar, and specialty
+              lumber value, not corporate overhead. Volume contractor rates
               and custom milling orders are available for residential builds,
               cabins, and commercial projects across the region.
             </p>
