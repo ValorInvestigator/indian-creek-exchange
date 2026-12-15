@@ -55,6 +55,18 @@ const PRODUCT_CATEGORIES: ProductCategory[] = [
       "Rough-sawn and surfaced Western Red Cedar and Incense Cedar in every dimension. Posts, heavy timbers, structural beams, planking, and trim from 1x4 through 6x12.",
     items: [
       {
+        name: "1x2 & 1x3 WRC Clear S4S Dry",
+        description:
+          "Clear Western Red Cedar surfaced four sides trim, batten, and lattice stock",
+        keywords: "1x2 1x3 wrc clear trim batten lattice",
+      },
+      {
+        name: "1x3 & 1x6 Primed Incense Cedar (S4S EE)",
+        description:
+          "Factory-primed surfaced Incense Cedar exterior trim and fascia boards ready for finish paint",
+        keywords: "1x3 1x6 primed incense cedar trim fascia",
+      },
+      {
         name: "1x6 WRC Outs S4S SE Dry",
         description:
           "Western Red Cedar surfaced four sides board, budget-friendly economy grade",
@@ -70,15 +82,27 @@ const PRODUCT_CATEGORIES: ProductCategory[] = [
       },
       {
         name: "1x4 WRC Dimensional",
-        description: "Western Red Cedar 1x4 trim, fascia, and utility boards",
+        description: "Western Red Cedar 1x4 trim, fascia, and utility boards in Clear and STK grades",
       },
       {
         name: "1x6 WRC Dimensional",
-        description: "Western Red Cedar 1x6 dimensional boards for trim and siding accent",
+        description: "Western Red Cedar 1x6 dimensional boards for trim, fascia, and siding accents",
       },
       {
         name: "1x8 WRC Dimensional",
         description: "Western Red Cedar 1x8 wide dimensional lumber",
+      },
+      {
+        name: "1x10 & 1x12 Cedar Dimensional (WRC & IC)",
+        description:
+          "Wide Western Red Cedar and Incense Cedar 1x10 and 1x12 boards in S4S and rough-sawn dry grades",
+        keywords: "1x10 1x12 wrc ic wide boards fascia",
+      },
+      {
+        name: "2x2 & 2x3 Cedar Baluster & Shim Stock",
+        description:
+          "Incense Cedar and Redwood 2x2 and 2x3 surfaced and rough-sawn balusters, rail spindles, and shims",
+        keywords: "2x2 2x3 baluster spindle railing shim cedar redwood",
       },
       {
         name: "2x4 IC Dimensional",
@@ -90,19 +114,31 @@ const PRODUCT_CATEGORIES: ProductCategory[] = [
       },
       {
         name: "2x8 IC Dimensional",
-        description: "Incense Cedar 2x8 structural outdoor joists and rafters",
+        description: "Incense Cedar 2x8 structural outdoor joists, rafters, and rough pecky stock",
       },
       {
-        name: "2x10 IC Dimensional",
-        description: "Incense Cedar 2x10 heavy exterior framing and stair stringers",
+        name: "2x10 WRC & IC Dimensional",
+        description: "Western Red and Incense Cedar 2x10 heavy exterior beams, joists, and stair stringers",
       },
       {
         name: "2x12 IC Dimensional",
         description: "Incense Cedar 2x12 heavy framing, beams, and raised bed planking",
       },
       {
+        name: "3x3, 3x6 & 3x8 Cedar Heavy Dimension",
+        description:
+          "Western Red and Incense Cedar 3x3 posts and heavy 3x6 / 3x8 pergola rafters and rails",
+        keywords: "3x3 3x6 3x8 cedar posts rafters heavy dimension",
+      },
+      {
         name: "3x12 IC Dimensional",
         description: "Heavy Incense Cedar 3x12 thick architectural planking",
+      },
+      {
+        name: "4x6 & 4x8 Cedar Timbers",
+        description:
+          "Western Red and Incense Cedar 4x6 and 4x8 timbers in rough green and surfaced dry eased-edge finishes",
+        keywords: "4x6 4x8 cedar timbers beams posts pergola",
       },
       {
         name: "4x10 WRC Timbers",
@@ -112,19 +148,32 @@ const PRODUCT_CATEGORIES: ProductCategory[] = [
       },
       {
         name: "6x6 Cedar Timbers",
-        description: "Heavy cedar 6x6 timbers for structural posts and porch columns",
+        description: "Heavy cedar 6x6 timbers in rough and S4S for structural posts and porch columns",
       },
       {
-        name: "6x8 Cedar Timbers",
-        description: "Cedar 6x8 timbers for exposed beams, headers, and heavy framing",
+        name: "6x8 Cedar & Pecky Fence Beams",
+        description: "Cedar 6x8 timbers for exposed beams, headers, and rustic pecky fence beams",
       },
       {
         name: "6x10 Cedar Timbers",
         description: "Massive cedar 6x10 exposed structural beams for custom cabins",
       },
       {
-        name: "6x12 Cedar Timbers",
-        description: "Our largest cedar 6x12 feature beams for dramatic timber-frame builds",
+        name: "6x12 & 8x8 Cedar & Pecky Beams",
+        description: "Our largest cedar 6x12 timbers and 8x8 pecky feature beams for timber-frame builds and entryways",
+        keywords: "6x12 8x8 pecky beams heavy timbers",
+      },
+      {
+        name: "4x6 & 6x6 Pressure-Treated Posts",
+        description:
+          "Ground-contact pressure-treated structural posts for below-grade deck footings and heavy gate corners",
+        keywords: "4x6 6x6 pressure treated pt posts ground contact footings",
+      },
+      {
+        name: "Live-Edge Cedar Slabs",
+        description:
+          "Thick natural live-edge cedar slabs for fireplace mantels, bar tops, benches, and custom signage",
+        keywords: "cedar slabs live edge mantel bartop woodworking",
       },
     ],
     gallery: [
@@ -156,19 +205,25 @@ const PRODUCT_CATEGORIES: ProductCategory[] = [
     name: "Cedar Siding, Bevel Lap Siding & Paneling",
     quoteProject: "Cedar Siding",
     description:
-      "Multiple precision-milled exterior and interior profiles including Western Red Cedar bevel lap siding, Incense Cedar lap siding, board-and-batten, shiplap, log cabin siding, WP4, WP11, and T&G paneling in clear, knotty STK, and rustic pecky grades.",
+      "Multiple precision-milled exterior and interior profiles including Western Red Cedar, Incense Cedar, and Alaskan Yellow Cedar bevel lap siding, channel siding, board-and-batten, shiplap, log cabin siding, WP4, WP11, and T&G paneling in clear, knotty STK, and rustic pecky grades.",
     items: [
       {
         name: "1x4 WRC Cedar Bevel & Lap Siding (Clear VG)",
         description:
-          "Premium Western Red Cedar clear vertical grain bevel lap siding for crisp, timeless shadow lines",
-        keywords: "lap siding bevel wrc clear vertical grain clapboard",
+          "Premium Western Red Cedar clear vertical grain thin bevel lap siding (Pattern #400) for crisp, timeless shadow lines",
+        keywords: "lap siding bevel wrc clear vertical grain clapboard pattern 400",
       },
       {
-        name: "1x8 IC Cedar Bevel & Lap Siding (Stained, RBHB)",
+        name: "1x6 IC Cedar Bevel & Lap Siding (RBHB)",
         description:
-          "Incense Cedar bevel lap siding available in rabbeted bevel (RBHB) and pre-stained profiles",
-        keywords: "lap siding bevel rabbeted exterior cladding",
+          "Incense Cedar 1x6 rabbeted bevel lap siding for tight, weather-shedding horizontal exterior cladding",
+        keywords: "1x6 lap siding bevel rabbeted rbhb",
+      },
+      {
+        name: "1x8 WRC & IC Cedar Bevel & Lap Siding",
+        description:
+          "Western Red Cedar plain bevel (STK rough dry) and Incense Cedar rabbeted bevel (RBHB) and pre-stained lap siding",
+        keywords: "1x8 lap siding bevel rabbeted plain stained exterior cladding",
       },
       {
         name: "1x10 WRC Cedar Bevel & Lap Siding",
@@ -189,38 +244,54 @@ const PRODUCT_CATEGORIES: ProductCategory[] = [
         keywords: "board and batten vertical siding",
       },
       {
-        name: "Cedar Shiplap & Log Cabin Siding",
+        name: "Cedar Shiplap, Pecky Shiplap & Log Cabin Siding",
         description:
-          "Precision-milled shiplap and thick-profile log cabin cedar siding for exterior walls and accent rooms",
-        keywords: "shiplap log cabin siding cladding",
+          "Precision-milled shiplap, thick 5/4x12 pecky Incense Cedar shiplap, and curved log cabin cedar siding",
+        keywords: "shiplap 5/4x12 pecky log cabin siding cladding",
+      },
+      {
+        name: "Alaskan Yellow Cedar (AYC) Clear T&G & Siding",
+        description:
+          "Fine-grained Alaskan Yellow Cedar in 1x6 Clear Micro-V T&G, 3/8x6 Clear S1S siding/soffit stock, and 1x6 STK WP11 channel siding",
+        keywords: "alaskan yellow cedar ayc clear micro-v t&g siding wp11",
       },
       {
         name: "1x4 Cedar WP4 T&G Paneling",
         description:
-          "Cedar WP4 tongue-and-groove paneling in Clear, Clear VG, Outs, Stained, and 1/2\" Match STK",
+          "Cedar WP4 tongue-and-groove paneling in Clear, Clear VG, STK, Outs, and 1/2\" Match STK",
         keywords: "t&g tongue and groove paneling wp4",
       },
       {
         name: "1x6 Cedar WP4 T&G Paneling",
         description:
-          "Cedar WP4 tongue-and-groove paneling in Clear, Clear VG, STK, and Wormy grades",
-        keywords: "t&g tongue and groove paneling wp4",
+          "Cedar WP4 tongue-and-groove paneling in Clear, Clear VG, STK, Pecky, and Wormy grades",
+        keywords: "t&g tongue and groove paneling wp4 pecky wormy",
       },
       {
-        name: "1x8 Cedar WP4 Paneling",
-        description: "Wide Cedar WP4 paneling in budget-friendly Outs economy grade",
+        name: "1x8 Cedar WP4 & Clear Finger-Joint T&G Paneling",
+        description:
+          "Wide Western Red and Incense Cedar WP4 paneling plus stable 1x8 WRC Clear finger-jointed T&G for ceilings and soffits",
+        keywords: "1x8 wp4 finger joint fj clear t&g paneling soffit",
       },
       {
-        name: "1x4 Cedar WP11 Siding",
-        description: "Incense Cedar and Western Red Cedar WP11 channel siding",
+        name: "2x6 Incense Cedar WP4 Heavy Tongue & Groove",
+        description:
+          "Heavy 2x6 STK Incense Cedar WP4 tongue-and-groove decking for exposed cabin ceilings, lofts, and porch roofs",
+        keywords: "2x6 wp4 heavy t&g roof decking loft ceiling",
       },
       {
-        name: "1x6 Cedar WP11 Siding",
-        description: "Incense Cedar and Western Red Cedar WP11 exterior channel siding",
+        name: "1x4 & 1x6 Cedar WP11 Channel Siding",
+        description: "Incense Cedar, Western Red Cedar, and Alaskan Yellow Cedar WP11 exterior channel siding",
       },
       {
-        name: "1x8 Cedar WP11 Siding",
-        description: "Incense Cedar WP11 wide channel siding for bold exterior shadow lines",
+        name: "1x8, 1x10 & 1x12 Cedar WP11 Channel Siding",
+        description: "Wide-format Incense Cedar WP11 channel siding for bold exterior shadow lines",
+        keywords: "1x8 1x10 1x12 wp11 channel rustic siding",
+      },
+      {
+        name: "2x10 Incense Cedar Heavy Channel Siding",
+        description: "Extra-thick 2x10 Incense Cedar exterior channel siding for dramatic mountain cabin walls",
+        keywords: "2x10 channel exterior siding heavy cabin",
       },
       {
         name: "5/4x6 Pecky Cedar WP11 Siding",
@@ -233,6 +304,11 @@ const PRODUCT_CATEGORIES: ProductCategory[] = [
       {
         name: "5/4x12 Pecky Cedar WP11 Siding",
         description: "Extra-wide dramatic pecky cedar siding for statement cabin exteriors",
+      },
+      {
+        name: "1x6 Redwood Siding & Trim Boards",
+        description: "California Redwood 1x6 STK surfaced and #3 rough-sawn dry exterior boards",
+        keywords: "1x6 redwood rwd siding trim boards",
       },
     ],
     gallery: [
@@ -285,22 +361,24 @@ const PRODUCT_CATEGORIES: ProductCategory[] = [
       {
         name: "2x6 Cedar Decking",
         description:
-          "Heavy-duty 2x6 cedar decking available in V-Back, K/B, and Premium grades for wider joist spans",
+          "Heavy-duty 2x6 cedar decking available in S4S Eased Edge, Unideck Back, V-Back, K/B STK, and Premium grades",
+        keywords: "2x6 cedar decking unideck v-back premium stk",
       },
       {
         name: "2x8 Cedar Decking",
         description:
-          "Wide 2x8 cedar deck boards available in S4S and Premium grades for bold wrap-around porches",
+          "Wide 2x8 cedar deck boards available in S4S and Premium 1F&Btr grades for bold wrap-around porches",
       },
       {
         name: "2x6 Redwood Decking",
         description:
-          "Premium California Redwood 2x6 decking in V-Back profile (Premium & Merch grades)",
+          "Premium California Redwood 2x6 decking in Unideck, V-Back, and S4S (Construction Common, Premium & Merch grades)",
+        keywords: "2x6 redwood decking unideck v-back construction common",
       },
       {
         name: "2x8 Redwood Decking",
         description:
-          "Wide 2x8 Redwood decking, S4S eased edge (Premium & Merch grades)",
+          "Wide 2x8 Redwood decking, S4S eased edge (Construction Common, Premium & Merch grades)",
       },
     ],
     gallery: [
@@ -324,7 +402,7 @@ const PRODUCT_CATEGORIES: ProductCategory[] = [
     name: "Cedar Fencing, Posts & Rails",
     quoteProject: "Cedar Fencing",
     description:
-      "Complete Eastern Oregon fencing systems: thick Incense Cedar pickets in dog-ear and straight-top profiles, 4x4 Western Cedar posts, and 2x4 through 3x8 horizontal fence rails.",
+      "Complete Eastern Oregon fencing systems: thick Incense Cedar pickets in dog-ear and straight-top profiles, 4x4 Western Cedar posts, grassboards, privacy trellises, and 2x4 through 3x8 horizontal fence rails.",
     items: [
       {
         name: "1x6 Incense Cedar #3 Fencing Pickets",
@@ -353,29 +431,41 @@ const PRODUCT_CATEGORIES: ProductCategory[] = [
           "Wide rough-sawn 3/4x8 fencing pickets in Dog Ear & Straight Top",
       },
       {
+        name: "1x12 Incense Cedar Grassboard (Kickboard)",
+        description:
+          "Rough-sawn dry 1x12 Incense Cedar bottom rot-boards to protect privacy fence pickets from ground moisture",
+        keywords: "1x12 grassboard kickboard rot board fence",
+      },
+      {
         name: "4x4 Western Cedar Fence Posts",
         description:
           "Naturally rot-resistant 4x4 Western Cedar posts milled straight for privacy and ranch fencing",
         keywords: "4x4 posts western cedar fence",
       },
       {
-        name: "2x4 Incense Cedar Fence Rails",
+        name: "2x4 Incense Cedar Fence Rails & Staves",
         description:
-          "Clean, straight 2x4 Incense Cedar horizontal fence stringers and rails",
-        keywords: "2x4 fence rails incense cedar stringers",
+          "Straight 2x4 Incense Cedar horizontal fence stringers (Standard, Premium Rough, and S4S) and fence staves",
+        keywords: "2x4 fence rails incense cedar stringers staves",
       },
       {
         name: "3x6 Cedar Fencing Rails",
         description:
-          "Heavy 3x6 horizontal ranch fence rails available in Standard and Rough finishes",
+          "Heavy 3x6 horizontal ranch fence rails available in Standard, S4S, and Rough finishes",
       },
       {
         name: "3x8 Cedar Fencing Rails",
-        description: "Extra-heavy 3x8 horizontal ranch and estate fence rails (Standard)",
+        description: "Extra-heavy 3x8 horizontal ranch and estate fence rails (Standard & S4S)",
       },
       {
         name: "2x3 IC Fencing Staves",
         description: "Incense Cedar staves for custom fence infill, trellises, and architectural detailing",
+      },
+      {
+        name: "4'x8' Cedar Privacy Trellis Panels",
+        description:
+          "Pre-built 4'x8' cedar privacy trellis panels for garden screens, patio dividers, and climbing vines",
+        keywords: "4x8 privacy trellis lattice panel cedar",
       },
     ],
     gallery: [
@@ -400,22 +490,28 @@ const PRODUCT_CATEGORIES: ProductCategory[] = [
   {
     id: "custom",
     shortLabel: "Custom & Builds",
-    name: "Custom Milling, Cedar Builds & Delivery",
+    name: "Custom Milling, Cedar Builds & Wood Care",
     quoteProject: "Custom Milling",
     description:
-      "Mill-direct cedar packages for cabins, raised garden beds, chicken coops, and outbuildings, plus custom milling, resawing, and flatbed delivery across Eastern Oregon & SE Washington.",
+      "Mill-direct cedar packages for cabins, raised planter boxes, garden beds, and chicken coops, plus natural Eco Wood Treatment, custom resawing, and flatbed delivery across Eastern Oregon & SE Washington.",
     items: [
       {
-        name: "Cedar Raised Garden Beds",
+        name: "Cedar Raised Garden Beds & Planter Boxes",
         description:
-          "Chemical-free, naturally rot-resistant cedar boards cut for long-lasting raised garden beds and planters",
-        keywords: "garden bed planter box raised bed",
+          "Chemical-free, naturally rot-resistant 2x4 cedar raised planter boxes (with or without trellis lattice) and custom-sized garden beds",
+        keywords: "garden bed planter box raised bed lattice",
       },
       {
         name: "Chicken Coops & Outbuilding Materials",
         description:
           "Complete mill-direct cedar siding, posts, and trim lumber packages for backyard coops, woodsheds, and ranch structures",
         keywords: "chicken coop shed outbuilding diy",
+      },
+      {
+        name: "Eco Wood Treatment (5-Gallon Natural Finish)",
+        description:
+          "Non-toxic, zero-VOC mineral wood treatment that accelerates a rich natural weathered patina while protecting exterior cedar",
+        keywords: "eco wood treatment stain finish sealer 5 gal",
       },
       {
         name: "Custom Milling & Resawing",
@@ -452,43 +548,50 @@ const PRODUCT_CATEGORIES: ProductCategory[] = [
   {
     id: "specialty",
     shortLabel: "Pine & Specialty",
-    name: "Pine Pattern & Blue Stain Specialty",
+    name: "Pine Pattern, Poplar & Blue Stain Specialty",
     quoteProject: "Custom Milling",
     description:
-      "Blue Stain Pine flooring and accent wall paneling alongside Ponderosa Pine pattern boards — WP4, WP11, ceiling profiles, trim moulding, and wide board-and-batten stock.",
+      "Blue Stain Pine flooring and accent paneling, Poplar WP4 interior tongue-and-groove, and Ponderosa Pine pattern boards — WP4, WP7, WP11, WP18, primed & aged circle-sawn walls, ceiling profiles, and wide board-and-batten stock.",
     items: [
       {
-        name: "Western Red Blue Stain Pine",
+        name: "Blue Stain Pine Paneling & Flooring (WP11, WP18 & S4S)",
         description:
-          "Distinctive blue stain pine with natural mineral streaking — stunning as cabin flooring, paneling, or feature walls that pair cleanly with cedar",
-        keywords: "blue stain pine beetle kill flooring paneling",
+          "Distinctive beetle-kill blue stain Ponderosa Pine in 1x6 S4S, 1x12 WP11, 1x12 WP18, and heavy 2x6 clear blue stain profiles",
+        keywords: "blue stain pine beetle kill wp18 wp11 2x6 flooring paneling",
       },
       {
-        name: '4" Pine Pattern',
+        name: "Poplar WP4 Tongue & Groove Paneling (1x2 to 1x6)",
         description:
-          "Available in WP4-2COM, WP11-2COM, WP4-CLR, and WP11-CLR milled profiles",
+          "Smooth, paint-ready Poplar WP4 interior tongue-and-groove paneling and trim in 1x2, 1x3, 1x4, and 1x6 widths",
+        keywords: "poplar wp4 t&g interior paneling paint grade trim",
       },
       {
-        name: '6" Pine Pattern',
+        name: '4" Pine Pattern & Ceiling (WP4, WP11 & E+CB)',
         description:
-          "Available in WP4-2COM, WP11-2COM, and WP11-CLR profiles for walls and ceilings",
+          "Ponderosa Pine 1x4 WP4, WP11, and E+CB tongue-and-groove ceiling pattern stock",
+        keywords: "4 inch pine ceiling e+cb wp4 wp11",
       },
       {
-        name: '8" Pine Pattern',
-        description: "WP11-2COM profile wide pine pattern boards",
-      },
-      {
-        name: '10" Pine Pattern',
-        description: "WP4-2COM profile extra-wide pine pattern boards",
-      },
-      {
-        name: '12" Pine Pattern',
+        name: '6" Pine & SPF Pattern (WP4 & WP11)',
         description:
-          "WP11-2COM and Ponderosa Pine 1x12 Board & Batten profiles",
+          "Available in Ponderosa Pine and select SPF WP4 and WP11 profiles for cabin walls and ceilings",
+        keywords: "6 inch pine spf wp4 wp11 paneling",
       },
       {
-        name: '4" Pine Ceiling',
-        description: "Dedicated tongue-and-groove pine ceiling pattern stock",
+        name: '8" Pine Pattern — Primed & Aged Circle-Sawn WP4 / WP11',
+        description:
+          "Wide 1x8 Ponderosa Pine in WP11, factory-primed WP4, and rustic aged circle-sawn WP4 accent wall paneling",
+        keywords: "8 inch 1x8 pine wp4 primed aged circle sawn wp11",
+      },
+      {
+        name: '10" Pine Pattern (WP4)',
+        description: "Extra-wide 1x10 Ponderosa Pine WP4 tongue-and-groove boards",
+      },
+      {
+        name: '12" Pine Pattern (WP7, WP11 & Board & Batten)',
+        description:
+          "Wide 1x12 Ponderosa Pine in WP7, WP11 (Clear & Common), and S4S Board & Batten profiles",
+        keywords: "12 inch 1x12 pine wp7 wp11 board and batten",
       },
       {
         name: '4" Pine Moulding',
@@ -621,13 +724,14 @@ export default function ProductsPage() {
     {}
   );
 
-  // Extract unique dimensions from product names (e.g., 1x6, 5/4x6, 4x4, 2x4, 6x12)
+  // Extract all unique dimensions from product names (e.g., 1x6, 5/4x6, 4x8, 6x12, 8x8)
   const availableDimensions = useMemo(() => {
     const dims = new Set<string>();
     PRODUCT_CATEGORIES.forEach((cat) => {
       cat.items.forEach((item) => {
-        const match = item.name.match(/^(\d+(?:\/\d+)?x\d+)/i);
-        if (match) dims.add(match[1]);
+        for (const m of item.name.matchAll(/(?<![\d/'])(\d+(?:\/\d+)?x\d+)(?!\d)/gi)) {
+          dims.add(m[1].toLowerCase());
+        }
         const inchMatch = item.name.match(/^(\d+")\s+Pine/i);
         if (inchMatch) dims.add(inchMatch[1]);
       });
@@ -650,6 +754,9 @@ export default function ProductsPage() {
 
     if (!hasFilter) return PRODUCT_CATEGORIES;
 
+    const escapedDim = activeDimFilter.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const dimRegex = new RegExp(`(?<![\\d/'])${escapedDim}(?!\\d)`, "i");
+
     return PRODUCT_CATEGORIES.map((cat) => ({
       ...cat,
       items: cat.items.filter((item) => {
@@ -658,12 +765,8 @@ export default function ProductsPage() {
         let matchSearch = true;
 
         if (activeDimFilter !== "All") {
-          const itemLower = item.name.toLowerCase();
-          const dimLower = activeDimFilter.toLowerCase();
-          matchDim =
-            itemLower.startsWith(dimLower) ||
-            itemLower.includes(`${dimLower} pine`) ||
-            itemLower.includes(dimLower);
+          const dimHaystack = `${item.name} ${item.keywords ?? ""}`;
+          matchDim = dimRegex.test(dimHaystack);
         }
 
         if (activeGradeFilter !== "All") {
