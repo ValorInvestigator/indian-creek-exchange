@@ -1102,33 +1102,6 @@ export default function ProductsPage() {
         </section>
       )}
 
-      {/* AI Cedar Project Visualizer Banner */}
-      <section className="bg-forest-800 py-10 border-t border-forest-700">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 bg-forest-900/60 border border-forest-600/80 rounded-2xl p-6 sm:p-8 shadow-md">
-            <div className="max-w-2xl">
-              <p className="text-amber-300 text-xs font-bold uppercase tracking-[0.2em] mb-1.5">
-                Interactive Visualization Tool
-              </p>
-              <h2 className="font-[family-name:var(--font-heading)] text-2xl sm:text-3xl font-bold text-white uppercase tracking-wide">
-                Not Sure Which Cedar Profile Fits Best?
-              </h2>
-              <p className="text-forest-100 text-sm sm:text-base mt-2 leading-relaxed">
-                Upload a photo of your house, cabin, porch, or backyard to
-                preview Western Red Cedar bevel siding, vertical board-and-batten,
-                decking, or privacy fencing before requesting your quote.
-              </p>
-            </div>
-            <Link
-              href="/visualizer"
-              className="shrink-0 bg-amber-500 hover:bg-amber-400 text-forest-900 px-7 py-3.5 rounded-lg font-[family-name:var(--font-heading)] font-bold text-sm uppercase tracking-wider text-center transition-colors shadow-sm"
-            >
-              Preview Cedar on Your Own Home or Yard &rarr;
-            </Link>
-          </div>
-        </div>
-      </section>
-
       {/* Product Profile & Dimension Previews */}
       <section
         id="yard-videos"

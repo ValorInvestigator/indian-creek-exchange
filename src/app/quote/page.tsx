@@ -1081,12 +1081,6 @@ export default function QuotePage() {
                   Need help counting materials? Try our Free Estimators &rarr;
                 </Link>
                 <Link
-                  href="/visualizer"
-                  className="block text-sm font-semibold text-forest-800 hover:text-amber-700 transition-colors"
-                >
-                  Compare cedar profiles in our Cedar Visualizer &rarr;
-                </Link>
-                <Link
                   href="/specialty-orders"
                   className="block text-sm font-semibold text-forest-800 hover:text-amber-700 transition-colors"
                 >

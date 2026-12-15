@@ -76,9 +76,6 @@ const staticAssetCacheHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  outputFileTracingIncludes: {
-    "/api/visualizer": ["./src/data/visualizer-swatches/**/*"],
-  },
   images: {
     formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 2592000,

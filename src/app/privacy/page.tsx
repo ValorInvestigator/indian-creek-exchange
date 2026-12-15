@@ -5,12 +5,12 @@ import { CookiePreferencesButton } from "@/components/ui/CookieConsent";
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
-    "How Indian Creek Exchange handles quote submissions, cookie consent preferences, Cloudflare Turnstile bot protection, Upstash Redis rate limiting, ephemeral AI Cedar Visualizer processing, and Oregon Consumer Privacy Act (OCPA) rights.",
+    "How Indian Creek Exchange handles quote submissions, cookie consent preferences, form security and rate limiting, and Oregon Consumer Privacy Act (OCPA) rights.",
   alternates: { canonical: "/privacy" },
   openGraph: {
     title: "Privacy Policy | Indian Creek Exchange",
     description:
-      "Privacy practices, interactive cookie preference controls, ephemeral AI Cedar Visualizer disclosure, Oregon Consumer Privacy Act (OCPA) rights, and Global Privacy Control (GPC) support for Indian Creek Exchange.",
+      "Privacy practices, interactive cookie preference controls, Oregon Consumer Privacy Act (OCPA) rights, and Global Privacy Control (GPC) support for Indian Creek Exchange.",
     url: "/privacy",
     type: "website",
     images: [
@@ -90,77 +90,34 @@ export default function PrivacyPolicyPage() {
           </div>
 
           <h2 className="font-[family-name:var(--font-heading)] text-2xl font-bold text-charcoal uppercase tracking-wide mt-10 mb-4">
-            2. AI Cedar Project Visualizer (Ephemeral Processing)
+            2. Bot Protection, Rate Limiting &amp; Service Security
           </h2>
           <div className="space-y-4 text-gray-700 leading-relaxed">
             <p>
-              When you choose to upload a photograph to our{" "}
-              <Link
-                href="/visualizer"
-                className="text-forest-700 font-semibold underline underline-offset-2 hover:text-amber-700"
-              >
-                AI Cedar Project Visualizer
-              </Link>{" "}
-              to preview cedar fencing, siding, decking, or timber profiles:
+              To protect our quote forms and specialty order inquiries from
+              automated spam and abuse, we use strictly necessary security
+              controls:
             </p>
             <ul className="list-disc pl-6 space-y-2.5">
               <li>
-                <strong>Client-Side EXIF Stripping:</strong> Before your photo
-                leaves your device, your browser resizes the image onto an
-                in-memory canvas and strips embedded EXIF metadata (including
-                GPS location coordinates and camera identifiers).
+                <strong>Anti-Spam &amp; Origin Verification:</strong> Form
+                submissions are protected by same-origin validation, payload
+                limits, and anti-bot checks (including Cloudflare Turnstile
+                where enabled) strictly for fraud and spam prevention without
+                cross-site ad tracking.
               </li>
               <li>
-                <strong>Ephemeral Processing Only:</strong> The resized photo
-                and your selected cedar profile preset are transmitted
-                ephemerally to generate your conceptual cedar preview and
-                returned directly to your browser session.
-              </li>
-              <li>
-                <strong>Zero Photo Storage or Model Training:</strong> Uploaded
-                photos and generated previews are{" "}
-                <strong>
-                  never stored, archived, or used to train models on our servers
-                </strong>
-                . Closing or refreshing the page clears your session preview.
+                <strong>Abuse Rate Limiting:</strong> To prevent automated
+                flooding and keep quote delivery reliable, server-side request
+                throttling uses short-lived counters (using one-way SHA-256
+                hashed IP keys when distributed rate limiting is enabled) with
+                automatic expiration.
               </li>
             </ul>
           </div>
 
           <h2 className="font-[family-name:var(--font-heading)] text-2xl font-bold text-charcoal uppercase tracking-wide mt-10 mb-4">
-            3. Bot Protection, Rate Limiting &amp; Service Security
-          </h2>
-          <div className="space-y-4 text-gray-700 leading-relaxed">
-            <p>
-              To protect our quote forms, specialty order inquiries, and
-              interactive tools from automated spam and abuse, we use strictly
-              necessary security controls:
-            </p>
-            <ul className="list-disc pl-6 space-y-2.5">
-              <li>
-                <strong>
-                  Bot &amp; Abuse Protection (Cloudflare Turnstile):
-                </strong>{" "}
-                Where enabled, our forms and interactive tools use Cloudflare
-                Turnstile to distinguish genuine visitors from automated bots
-                without cross-site ad tracking. Because Turnstile operates
-                strictly for fraud and abuse prevention, it functions
-                independently of optional advertising cookies.
-              </li>
-              <li>
-                <strong>Abuse Rate Limiting (Upstash Redis):</strong> To prevent
-                automated flooding and keep quote delivery reliable, server-side
-                request throttling uses Upstash Redis with{" "}
-                <strong>one-way SHA-256 hashed IP addresses</strong> and
-                short-lived expiration windows.{" "}
-                <strong>No raw IP addresses are stored</strong> in our rate
-                limiter.
-              </li>
-            </ul>
-          </div>
-
-          <h2 className="font-[family-name:var(--font-heading)] text-2xl font-bold text-charcoal uppercase tracking-wide mt-10 mb-4">
-            4. Cookies, Advertising Measurement &amp; Consent Mode v2
+            3. Cookies, Advertising Measurement &amp; Consent Mode v2
           </h2>
           <div className="space-y-4 text-gray-700 leading-relaxed">
             <p>
@@ -234,7 +191,7 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <h2 className="font-[family-name:var(--font-heading)] text-2xl font-bold text-charcoal uppercase tracking-wide mt-10 mb-4">
-            5. Website Analytics &amp; Embedded Maps
+            4. Website Analytics &amp; Embedded Maps
           </h2>
           <div className="space-y-4 text-gray-700 leading-relaxed">
             <ul className="list-disc pl-6 space-y-2.5">
@@ -261,7 +218,7 @@ export default function PrivacyPolicyPage() {
           </div>
 
           <h2 className="font-[family-name:var(--font-heading)] text-2xl font-bold text-charcoal uppercase tracking-wide mt-10 mb-4">
-            6. Oregon Consumer Privacy Act (OCPA) &amp; Global Privacy Control
+            5. Oregon Consumer Privacy Act (OCPA) &amp; Global Privacy Control
             (GPC)
           </h2>
           <div className="space-y-4 text-gray-700 leading-relaxed">
@@ -317,21 +274,20 @@ export default function PrivacyPolicyPage() {
           </div>
 
           <h2 className="font-[family-name:var(--font-heading)] text-2xl font-bold text-charcoal uppercase tracking-wide mt-10 mb-4">
-            7. Data Retention &amp; Security
+            6. Data Retention &amp; Security
           </h2>
           <p className="text-gray-700 leading-relaxed">
             We retain quote and project inquiry records only as long as
             reasonably necessary to respond to your request, fulfill orders,
             provide customer support, and satisfy tax or business recordkeeping
-            obligations. AI Cedar Project Visualizer photos are processed
-            ephemerally and are never retained on our servers. While no internet
-            transmission is 100% immune from risk, our Website uses HTTPS
-            encryption, strict content security headers, and restricts access to
-            submitted customer inquiries to authorized team members.
+            obligations. While no internet transmission is 100% immune from
+            risk, our Website uses HTTPS encryption, strict content security
+            headers, and restricts access to submitted customer inquiries to
+            authorized team members.
           </p>
 
           <h2 className="font-[family-name:var(--font-heading)] text-2xl font-bold text-charcoal uppercase tracking-wide mt-10 mb-4">
-            8. Contact Information &amp; Related Policies
+            7. Contact Information &amp; Related Policies
           </h2>
           <p className="text-gray-700 leading-relaxed mb-4">
             Questions about this Privacy Policy or how your information is

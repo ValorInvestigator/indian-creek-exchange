@@ -19,7 +19,6 @@ const estimatorLinks = [
 ];
 
 const quickLinks = [
-  { name: "AI Cedar Visualizer", href: "/visualizer" },
   { name: "Spec Sheets & Guides", href: "/resources" },
   { name: "Project Gallery", href: "/gallery" },
   { name: "About Us", href: "/about" },

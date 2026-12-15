@@ -518,7 +518,7 @@ export async function checkDistributedRateLimit(options: {
 export async function verifyTurnstileToken(options: {
   token: unknown;
   request: Request;
-  expectedAction: "quote" | "specialty" | "visualizer";
+  expectedAction: "quote" | "specialty";
   requireConfigured?: boolean;
 }): Promise<{ ok: boolean; error?: string }> {
   const { token, request, expectedAction, requireConfigured } = options;

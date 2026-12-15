@@ -86,7 +86,7 @@ export function isTurnstileClientEnabled(): boolean {
 }
 
 export interface TurnstileWidgetProps {
-  action: "quote" | "specialty" | "visualizer";
+  action: "quote" | "specialty";
   onToken: (token: string | null) => void;
   resetSignal?: number;
   className?: string;

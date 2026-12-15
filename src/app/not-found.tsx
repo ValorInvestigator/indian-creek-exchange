@@ -16,11 +16,11 @@ const QUICK_DESTINATIONS = [
     cta: "Open Estimators",
   },
   {
-    title: "AI Cedar Visualizer",
+    title: "Bulk & Specialty Orders",
     description:
-      "Preview mill-direct cedar fencing, siding, decking, and timber styles for your property.",
-    href: "/visualizer",
-    cta: "Open Visualizer",
+      "Build contractor lumber takeoffs, request custom milling, or price full-unit regional deliveries.",
+    href: "/specialty-orders",
+    cta: "Contractor Desk",
   },
   {
     title: "Request a Material Quote",

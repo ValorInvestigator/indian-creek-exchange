@@ -425,29 +425,6 @@ export default function Home() {
               Siding Estimator
             </Link>
           </div>
-
-          {/* Interactive AI Visualizer Callout Card */}
-          <div className="mt-10 max-w-3xl mx-auto rounded-xl bg-forest-900/75 border border-forest-600/80 p-5 sm:p-6 text-left shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <p className="text-amber-300 text-xs font-bold uppercase tracking-[0.18em] mb-1">
-                Interactive Design Tool
-              </p>
-              <h3 className="font-[family-name:var(--font-heading)] text-xl sm:text-2xl font-bold text-white uppercase tracking-wide">
-                AI Cedar Project Visualizer
-              </h3>
-              <p className="text-forest-100 text-sm mt-1 leading-relaxed">
-                Upload a photo of your home, porch, or yard to preview real
-                cedar siding, decking, or privacy fence profiles before you
-                order.
-              </p>
-            </div>
-            <Link
-              href="/visualizer"
-              className="shrink-0 bg-amber-500 hover:bg-amber-400 text-forest-900 px-6 py-3 rounded font-[family-name:var(--font-heading)] font-bold text-sm uppercase tracking-wider text-center transition-colors shadow-sm"
-            >
-              Try Visualizer &rarr;
-            </Link>
-          </div>
         </div>
       </section>
 

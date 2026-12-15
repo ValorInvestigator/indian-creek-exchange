@@ -2021,7 +2021,7 @@ export default function EstimatorsPage() {
             {activeTab === "board" && <BoardFootCalculator />}
           </div>
 
-          {/* Regional Delivery Planner + Cedar Style Lookbook Link */}
+          {/* Regional Delivery Planner + Profile Guides */}
           <div className="mt-8 grid lg:grid-cols-12 gap-6 items-start no-print print:hidden">
             <div className="lg:col-span-8">
               <DeliveryPlannerCard compact />
@@ -2031,18 +2031,18 @@ export default function EstimatorsPage() {
                 Compare Cedar Profiles
               </p>
               <h2 className="font-[family-name:var(--font-heading)] text-xl font-bold text-charcoal uppercase tracking-wide">
-                Cedar Style Visualizer &amp; Lookbook
+                Spec Sheets &amp; Profile Diagrams
               </h2>
               <p className="text-sm text-gray-600 leading-relaxed">
                 Unsure between bevel lap, WP11 channel rustic, board &amp;
-                batten, or heavy timbers? Preview real mill-direct cedar styles
-                stocked at our Elgin yard.
+                batten, or heavy timbers? Review our millwork cross-sections and
+                installation guides.
               </p>
               <Link
-                href="/visualizer"
+                href="/resources#siding-profiles"
                 className="inline-flex items-center gap-1.5 text-sm font-bold text-forest-800 hover:text-amber-700 transition-colors"
               >
-                <span>Open Cedar Visualizer</span>
+                <span>View Profile Diagrams &amp; Guides</span>
                 <span aria-hidden="true">&rarr;</span>
               </Link>
             </div>

@@ -622,17 +622,16 @@ export default async function LocationPage({
         </div>
       </section>
 
-      {/* Estimators, Visualizer & Quote CTA Strip */}
+      {/* Estimators & Quote CTA Strip */}
       <section className="py-16 md:py-20 bg-forest-900 text-center">
         <div className="max-w-4xl mx-auto px-4">
           <h2 className="font-[family-name:var(--font-heading)] text-3xl sm:text-4xl font-bold text-white uppercase tracking-wide mb-4">
             {ctaHeading}
           </h2>
           <p className="text-forest-200 text-lg mb-8 leading-relaxed max-w-2xl mx-auto">
-            Preview cedar profiles on your home with our Cedar Project
-            Visualizer, use our material estimators to generate a complete
-            lumber and hardware takeoff, or send your rough measurements for a
-            fast mill-direct quote.
+            Use our free material estimators to generate a complete lumber and
+            hardware takeoff, browse our full cedar catalog, or send your rough
+            measurements for a fast mill-direct quote.
           </p>
 
           <div className="flex flex-wrap gap-3 justify-center mb-8">
@@ -653,12 +652,6 @@ export default async function LocationPage({
               className="bg-forest-800 hover:bg-forest-700 border border-forest-600 text-white px-5 py-3 rounded-lg font-semibold text-sm uppercase tracking-wider transition-colors"
             >
               Siding Estimator
-            </Link>
-            <Link
-              href="/visualizer"
-              className="bg-forest-800 hover:bg-forest-700 border border-amber-400/70 text-amber-200 hover:text-white px-5 py-3 rounded-lg font-semibold text-sm uppercase tracking-wider transition-colors"
-            >
-              Cedar Project Visualizer
             </Link>
           </div>
 
