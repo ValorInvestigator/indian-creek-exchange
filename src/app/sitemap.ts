@@ -1,73 +1,85 @@
 import type { MetadataRoute } from "next";
 import { locations } from "@/lib/locations";
 
+const LAST_MODIFIED = new Date("2026-12-14");
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://www.indian-creek-exchange.com";
 
-  // Local-intent landing pages -- these are ad destinations for city-modified
-  // searches ("fence and lumber baker city"), so they need to be indexed.
   const locationPages: MetadataRoute.Sitemap = locations.map((loc) => ({
     url: `${baseUrl}/locations/${loc.slug}`,
-    lastModified: new Date(),
-    changeFrequency: "monthly" as const,
+    lastModified: LAST_MODIFIED,
+    changeFrequency: "monthly",
     priority: 0.8,
   }));
 
   return [
-    ...locationPages,
     {
       url: baseUrl,
-      lastModified: new Date(),
+      lastModified: LAST_MODIFIED,
       changeFrequency: "weekly",
       priority: 1,
     },
     {
       url: `${baseUrl}/products`,
-      lastModified: new Date(),
+      lastModified: LAST_MODIFIED,
       changeFrequency: "weekly",
       priority: 0.9,
     },
     {
+      url: `${baseUrl}/specialty-orders`,
+      lastModified: LAST_MODIFIED,
+      changeFrequency: "monthly",
+      priority: 0.85,
+    },
+    {
       url: `${baseUrl}/estimators`,
-      lastModified: new Date(),
+      lastModified: LAST_MODIFIED,
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
-      url: `${baseUrl}/about`,
-      lastModified: new Date(),
+      url: `${baseUrl}/gallery`,
+      lastModified: LAST_MODIFIED,
       changeFrequency: "monthly",
       priority: 0.7,
     },
     {
-      url: `${baseUrl}/gallery`,
-      lastModified: new Date(),
+      url: `${baseUrl}/resources`,
+      lastModified: LAST_MODIFIED,
       changeFrequency: "monthly",
-      priority: 0.6,
+      priority: 0.7,
     },
     {
-      url: `${baseUrl}/resources`,
-      lastModified: new Date(),
+      url: `${baseUrl}/about`,
+      lastModified: LAST_MODIFIED,
       changeFrequency: "monthly",
       priority: 0.7,
     },
     {
       url: `${baseUrl}/contact`,
-      lastModified: new Date(),
+      lastModified: LAST_MODIFIED,
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
       url: `${baseUrl}/quote`,
-      lastModified: new Date(),
+      lastModified: LAST_MODIFIED,
       changeFrequency: "monthly",
-      priority: 0.7,
+      priority: 0.75,
+    },
+    ...locationPages,
+    {
+      url: `${baseUrl}/privacy`,
+      lastModified: LAST_MODIFIED,
+      changeFrequency: "yearly",
+      priority: 0.3,
     },
     {
-      url: `${baseUrl}/specialty-orders`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.8,
+      url: `${baseUrl}/terms`,
+      lastModified: LAST_MODIFIED,
+      changeFrequency: "yearly",
+      priority: 0.3,
     },
   ];
 }

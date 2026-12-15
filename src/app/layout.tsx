@@ -1,18 +1,27 @@
 import type { Metadata } from "next";
 import { Inter, Oswald } from "next/font/google";
+import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+import StickyMobileCTA from "@/components/ui/StickyMobileCTA";
+import CookieConsent from "@/components/ui/CookieConsent";
+import AdTracker from "@/components/analytics/AdTracker";
+import {
+  ADS_ID,
+  CALL_CONVERSION_SEND_TO,
+  TRACKED_PHONE_NUMBER,
+} from "@/lib/conversions";
 
 const inter = Inter({
-  variable: "--font-body",
+  variable: "--font-inter",
   subsets: ["latin"],
   display: "swap",
 });
 
 const oswald = Oswald({
-  variable: "--font-heading",
+  variable: "--font-oswald",
   subsets: ["latin"],
   display: "swap",
 });
@@ -62,10 +71,10 @@ export const metadata: Metadata = {
       "Eastern Oregon's cedar lumber source. Fencing, decking, siding, beams & cabin supplies direct from the mill — no middlemen.",
     images: [
       {
-        url: "/images/yard/aerial-yard.jpg",
-        width: 1600,
-        height: 1067,
-        alt: "Indian Creek Exchange lumber yard in Elgin, Oregon",
+        url: "/images/og/og-default.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Indian Creek Exchange — Mill-Direct Cedar Lumber in Elgin, Oregon",
       },
     ],
   },
@@ -74,7 +83,7 @@ export const metadata: Metadata = {
     title: "Indian Creek Exchange | Cedar Lumber | Elgin, OR",
     description:
       "Cedar fencing, decking, siding, beams & cabin supplies direct from the mill. Serving Eastern Oregon.",
-    images: ["/images/yard/aerial-yard.jpg"],
+    images: ["/images/og/og-default.jpg"],
   },
   robots: {
     index: true,
@@ -87,131 +96,160 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-  alternates: {
-    canonical: siteUrl,
-  },
   verification: {
     google: "PD0HDOEpUJr3lYl98Qu4VbdVExCDI4Aq-itMb6cwBaE",
   },
 };
+
+const rawGtmId = process.env.NEXT_PUBLIC_GTM_ID ?? "";
+const GTM_ID = /^GTM-[A-Z0-9]+$/.test(rawGtmId) ? rawGtmId : undefined;
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "HardwareStore",
+      "@id": `${siteUrl}/#business`,
+      name: "Indian Creek Exchange",
+      description:
+        "Cedar lumber yard in Elgin, Oregon. Fencing, decking, siding, beams, and cabin building supplies direct from the mill.",
+      url: siteUrl,
+      telephone: "+1-541-805-1190",
+      logo: `${siteUrl}/images/logo/ice-mark-light.png`,
+      image: `${siteUrl}/images/og/og-default.jpg`,
+      priceRange: "$$",
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: "810 Inkwood St",
+        addressLocality: "Elgin",
+        addressRegion: "OR",
+        postalCode: "97827",
+        addressCountry: "US",
+      },
+      geo: {
+        "@type": "GeoCoordinates",
+        latitude: 45.5582,
+        longitude: -117.9184,
+      },
+      openingHoursSpecification: [
+        {
+          "@type": "OpeningHoursSpecification",
+          dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+          opens: "08:00",
+          closes: "17:00",
+        },
+        {
+          "@type": "OpeningHoursSpecification",
+          dayOfWeek: "Saturday",
+          opens: "09:00",
+          closes: "14:00",
+        },
+      ],
+      areaServed: [
+        "Elgin, OR",
+        "La Grande, OR",
+        "Wallowa, OR",
+        "Enterprise, OR",
+        "Joseph, OR",
+        "Union, OR",
+        "Pendleton, OR",
+        "Kennewick, WA",
+        "Richland, WA",
+        "Pasco, WA",
+        "Walla Walla, WA",
+        "Hermiston, OR",
+        "Baker City, OR",
+        "Halfway, OR",
+        "Lostine, OR",
+      ],
+      hasOfferCatalog: {
+        "@type": "OfferCatalog",
+        name: "Cedar Lumber & Building Materials",
+        itemListElement: [
+          {
+            "@type": "Offer",
+            itemOffered: { "@type": "Product", name: "Cedar Fencing" },
+          },
+          {
+            "@type": "Offer",
+            itemOffered: { "@type": "Product", name: "Cedar Siding" },
+          },
+          {
+            "@type": "Offer",
+            itemOffered: { "@type": "Product", name: "Cedar Decking" },
+          },
+          {
+            "@type": "Offer",
+            itemOffered: { "@type": "Product", name: "Red Grandis Decking" },
+          },
+          {
+            "@type": "Offer",
+            itemOffered: { "@type": "Product", name: "Cedar Timbers & Beams" },
+          },
+          {
+            "@type": "Offer",
+            itemOffered: { "@type": "Product", name: "Cedar Paneling" },
+          },
+          {
+            "@type": "Offer",
+            itemOffered: { "@type": "Product", name: "Douglas Fir Framing" },
+          },
+        ],
+      },
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${siteUrl}/#website`,
+      url: siteUrl,
+      name: "Indian Creek Exchange",
+      publisher: {
+        "@id": `${siteUrl}/#business`,
+      },
+    },
+  ],
+};
+
+const safeJsonLd = JSON.stringify(structuredData).replace(/</g, "\\u003c");
+
+const googleAdsInitScript = `
+window.dataLayer = window.dataLayer || [];
+function gtag(){window.dataLayer.push(arguments);}
+window.gtag = window.gtag || gtag;
+(function(){
+  var denied = false;
+  try {
+    if (navigator.globalPrivacyControl) denied = true;
+    if (localStorage.getItem('ice_cookie_consent') === 'essential') denied = true;
+  } catch (e) {}
+  var state = denied ? 'denied' : 'granted';
+  gtag('consent', 'default', {
+    ad_storage: state,
+    ad_user_data: state,
+    ad_personalization: state,
+    analytics_storage: state
+  });
+})();
+gtag('js', new Date());
+gtag('config', '${ADS_ID}', { allow_enhanced_conversions: true });
+gtag('config', '${CALL_CONVERSION_SEND_TO}', {
+  phone_conversion_number: '${TRACKED_PHONE_NUMBER}'
+});
+`;
 
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "HardwareStore",
-    name: "Indian Creek Exchange",
-    description:
-      "Cedar lumber yard in Elgin, Oregon. Fencing, decking, siding, beams, and cabin building supplies direct from the mill.",
-    url: siteUrl,
-    telephone: "+1-541-805-1190",
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: "810 Inkwood St",
-      addressLocality: "Elgin",
-      addressRegion: "OR",
-      postalCode: "97827",
-      addressCountry: "US",
-    },
-    geo: {
-      "@type": "GeoCoordinates",
-      latitude: 45.5651,
-      longitude: -117.9174,
-    },
-    openingHoursSpecification: [
-      {
-        "@type": "OpeningHoursSpecification",
-        dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-        opens: "08:00",
-        closes: "17:00",
-      },
-      {
-        "@type": "OpeningHoursSpecification",
-        dayOfWeek: "Saturday",
-        opens: "09:00",
-        closes: "14:00",
-      },
-      {
-        "@type": "OpeningHoursSpecification",
-        dayOfWeek: "Sunday",
-        opens: "00:00",
-        closes: "00:00",
-      },
-    ],
-    image: `${siteUrl}/images/yard/aerial-yard.jpg`,
-    priceRange: "$$",
-    areaServed: [
-      "Elgin, OR",
-      "La Grande, OR",
-      "Wallowa, OR",
-      "Enterprise, OR",
-      "Joseph, OR",
-      "Union, OR",
-      "Pendleton, OR",
-      "Kennewick, WA",
-      "Richland, WA",
-      "Pasco, WA",
-      "Walla Walla, WA",
-      "Hermiston, OR",
-      "Baker City, OR",
-      "Halfway, OR",
-      "Lostine, OR",
-    ],
-    hasOfferCatalog: {
-      "@type": "OfferCatalog",
-      name: "Cedar Lumber & Building Materials",
-      itemListElement: [
-        { "@type": "Offer", itemOffered: { "@type": "Product", name: "Cedar Fencing" } },
-        { "@type": "Offer", itemOffered: { "@type": "Product", name: "Cedar Siding" } },
-        { "@type": "Offer", itemOffered: { "@type": "Product", name: "Cedar Decking" } },
-        { "@type": "Offer", itemOffered: { "@type": "Product", name: "Cedar Timbers & Beams" } },
-        { "@type": "Offer", itemOffered: { "@type": "Product", name: "Cedar Paneling" } },
-        { "@type": "Offer", itemOffered: { "@type": "Product", name: "Douglas Fir Framing" } },
-      ],
-    },
-  };
-
-  // Replace GTM-XXXXXXX with your real Google Tag Manager container ID
-  const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID;
-
   return (
-    <html lang="en" className="scroll-smooth">
+    <html
+      lang="en"
+      className={`${inter.variable} ${oswald.variable} scroll-smooth`}
+    >
       <head>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
-        {GTM_ID && (
-          <script
-            dangerouslySetInnerHTML={{
-              __html: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-})(window,document,'script','dataLayer','${GTM_ID}');`,
-            }}
-          />
-        )}
-        {/* Google Ads conversion tracking tag */}
-        <script async src="https://www.googletagmanager.com/gtag/js?id=AW-17995024889" />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());
-gtag('config', 'AW-17995024889');`,
-          }}
-        />
-        {/* Google Ads call conversion tracking (dynamic number swap) */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `gtag('config', 'AW-17995024889/i_5NCITcsd4cEPmT2YRD', {
-  'phone_conversion_number': '(541) 805-1190'
-});`,
-          }}
+          dangerouslySetInnerHTML={{ __html: safeJsonLd }}
         />
       </head>
       <body className="antialiased font-[family-name:var(--font-body)] text-charcoal bg-offwhite min-h-screen flex flex-col">
@@ -222,12 +260,35 @@ gtag('config', 'AW-17995024889');`,
               height="0"
               width="0"
               style={{ display: "none", visibility: "hidden" }}
+              title="Google Tag Manager"
             />
           </noscript>
         )}
+
+        <Script id="google-ads-init" strategy="afterInteractive">
+          {googleAdsInitScript}
+        </Script>
+        <Script
+          id="google-ads-gtag"
+          src={`https://www.googletagmanager.com/gtag/js?id=${ADS_ID}`}
+          strategy="afterInteractive"
+        />
+        {GTM_ID && (
+          <Script id="google-tag-manager" strategy="afterInteractive">
+            {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','${GTM_ID}');`}
+          </Script>
+        )}
+
+        <AdTracker />
         <Header />
-        <main>{children}</main>
+        <main className="flex-1">{children}</main>
         <Footer />
+        <StickyMobileCTA />
+        <CookieConsent />
         <Analytics />
       </body>
     </html>

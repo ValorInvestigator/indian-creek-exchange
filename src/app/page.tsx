@@ -1,522 +1,564 @@
-"use client";
-
+import type { Metadata } from "next";
 import Image from "next/image";
-import * as motion from "framer-motion/client";
-import { useScroll, useTransform, useInView, Variants } from "framer-motion";
-import { useRef, useEffect, useState } from "react";
 import Link from "next/link";
-import StickyMobileCTA from "@/components/ui/StickyMobileCTA";
+import {
+  AnimatedStat,
+  HeroKineticWord,
+} from "@/components/home/HomeClientParts";
+
+const SITE_URL = "https://www.indian-creek-exchange.com";
+
+export const metadata: Metadata = {
+  title: {
+    absolute: "Indian Creek Exchange | Mill-Direct Cedar Lumber, Elgin OR",
+  },
+  description:
+    "Mill-direct Western Red & Incense Cedar in Elgin, OR. Fencing, decking, bevel lap siding & timbers serving La Grande, Wallowas, Baker City & Tri-Cities.",
+  alternates: {
+    canonical: SITE_URL,
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: SITE_URL,
+    siteName: "Indian Creek Exchange",
+    title: "Indian Creek Exchange | Mill-Direct Cedar Lumber, Elgin OR",
+    description:
+      "Mill-direct Western Red & Incense Cedar in Elgin, OR. Fencing, decking, bevel lap siding & timbers serving Eastern Oregon & SE Washington.",
+    images: [
+      {
+        url: "/images/og/og-default.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Indian Creek Exchange mill-direct cedar lumber yard in Elgin, Oregon",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Indian Creek Exchange | Mill-Direct Cedar Lumber, Elgin OR",
+    description:
+      "Mill-direct cedar fencing, decking, bevel lap siding, timbers & framing in Elgin, OR.",
+    images: ["/images/og/og-default.jpg"],
+  },
+};
 
 const productCategories = [
   {
     name: "Cedar Lumber & Timbers",
-    description: "1x boards through 8x8 timbers — the backbone of any build",
-    image: "/images/yard/ICE.jpg",
+    description:
+      "1x boards through 6x12 heavy timbers — Western Red & Incense Cedar in stock.",
+    image: "/images/yard/ICE-10.jpg",
+    alt: "Raw golden Western Red and Incense Cedar timbers stacked at our Elgin yard",
     href: "/products#lumber",
   },
   {
     name: "Cedar Fencing",
-    description: "Posts, rails, pickets, and lattice for ranch and privacy fencing",
-    image: "/images/products/fence1.jpg",
+    description:
+      "Dog-ear and straight-top pickets, 4x4 posts, rails, and staves for ranch and privacy fencing.",
+    image: "/images/yard/ICE-3.jpg",
+    alt: "Stacked Incense Cedar fencing panels and pickets at Indian Creek Exchange",
     href: "/products#fencing",
   },
   {
-    name: "Cedar Decking",
-    description: "Incense Cedar and Redwood decking in multiple profiles",
-    image: "/images/products/decking1.jpg",
+    name: "Cedar & Red Grandis Decking",
+    description:
+      "5/4x6 and 2x6 Incense Cedar, Redwood, and FAS Red Grandis hardwood decking.",
+    image: "/images/products/cedar-decking.jpg",
+    alt: "Finished cedar deck built with mill-direct decking boards",
     href: "/products#decking",
   },
   {
     name: "Siding & Cladding",
-    description: "Bevel siding, board-and-batten, shiplap, log cabin, T&G",
-    image: "/images/products/wrc1.jpg",
+    description:
+      "Bevel lap siding, board-and-batten, shiplap, log cabin siding, WP4, WP11, and T&G paneling.",
+    image: "/images/products/bevel-siding.jpg",
+    alt: "Western Red Cedar bevel lap siding installed on a Pacific Northwest home",
     href: "/products#siding",
   },
   {
     name: "Framing & Structural",
-    description: "Douglas Fir dimensional framing and T1-11 siding",
-    image: "/images/yard/ICE-8.jpg",
-    href: "/products#lumber",
+    description:
+      "Douglas Fir 2x4 through 2x12 dimensional framing, T1-11 siding, and specialty build kits.",
+    image: "/images/products/df-framing.jpg",
+    alt: "Kiln-dried Douglas Fir framing lumber ready for structural builds",
+    href: "/products#framing",
   },
   {
     name: "Pine Pattern & Specialty",
-    description: "WP4, WP11, ceiling profiles, and board & batten in pine",
-    image: "/images/yard/ICE-5.jpg",
+    description:
+      "Blue stain pine flooring and wall paneling, WP4, WP11, ceiling profiles, and pine board-and-batten.",
+    image: "/images/products/bluestain-pine-2.jpg",
+    alt: "Blue stain pine interior paneling with natural mineral streaking",
     href: "/products#specialty",
   },
-];
+] as const;
 
 const trustSignals = [
-  { label: "Mill-Direct Pricing", detail: "From our own supplier" },
+  { label: "Mill-Direct Pricing", detail: "Direct from our mill partner" },
   { label: "Elgin, Oregon", detail: "Serving the Wallowas & beyond" },
-  { label: "50+ Products", detail: "Cedar, redwood & more in stock" },
-  { label: "No Middlemen", detail: "You save, every board" },
-];
+  { label: "50+ Products", detail: "Cedar, redwood & framing in stock" },
+  { label: "No Middlemen", detail: "You save on every board" },
+] as const;
 
-const fadeInUp: Variants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } }
-};
-
-const staggerContainer: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.15
-    }
-  }
-};
-
-// Custom Hook for precise Counting Stats
-function useCountUp(end: number, duration: number = 2) {
-  const [count, setCount] = useState(0);
-  const nodeRef = useRef(null);
-  const isInView = useInView(nodeRef, { once: true, margin: "-100px" });
-
-  useEffect(() => {
-    if (isInView) {
-      let startTimestamp: number | null = null;
-      const step = (timestamp: number) => {
-        if (!startTimestamp) startTimestamp = timestamp;
-        const progress = Math.min((timestamp - startTimestamp) / (duration * 1000), 1);
-
-        // easeOutQuart
-        const ease = 1 - Math.pow(1 - progress, 4);
-        setCount(Math.floor(ease * end));
-
-        if (progress < 1) {
-          window.requestAnimationFrame(step);
-        }
-      };
-      window.requestAnimationFrame(step);
-    }
-  }, [isInView, end, duration]);
-
-  return { count, nodeRef };
-}
+const deliveryLocations = [
+  { name: "Elgin, OR", href: "/locations/elgin" },
+  { name: "La Grande, OR", href: "/locations/la-grande" },
+  { name: "Enterprise, OR", href: "/locations/enterprise" },
+  { name: "Wallowas / Joseph", href: "/locations/wallowas" },
+  { name: "Baker City, OR", href: "/locations/baker-city" },
+  { name: "Pendleton, OR", href: "/locations/pendleton" },
+  { name: "Walla Walla, WA", href: "/locations/walla-walla" },
+  { name: "Tri-Cities, WA", href: "/locations/tri-cities" },
+] as const;
 
 export default function Home() {
-  const { scrollY } = useScroll();
-  const y1 = useTransform(scrollY, [0, 1000], [0, 300]); // Slower background
-  const y2 = useTransform(scrollY, [0, 1000], [0, -100]); // Faster foreground
-
-  // Kinetic Typography state
-  const words = ["Lumber", "Timbers", "Siding", "Decking"];
-  const [currentWord, setCurrentWord] = useState(0);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentWord((prev) => (prev + 1) % words.length);
-    }, 2500);
-    return () => clearInterval(interval);
-  }, []);
-
-  // Stats counters
-  const { count: productsCount, nodeRef: productsRef } = useCountUp(50, 2);
-
   return (
     <>
       {/* Hero */}
-      <section className="relative h-[80vh] min-h-[600px] flex items-center overflow-hidden">
-        {/* Parallax Background */}
-        <motion.div style={{ y: y1 }} className="absolute inset-0 z-0">
-          <Image
-            src="/images/yard/ICE.jpg"
-            alt="Cedar lumber at Indian Creek Exchange"
-            fill
-            className="object-cover"
-            priority
-          />
-        </motion.div>
-        <div className="absolute inset-0 bg-gradient-to-r from-forest-900/90 via-forest-900/70 to-transparent z-0" />
+      <section className="relative min-h-[600px] lg:min-h-[660px] flex items-center overflow-hidden bg-forest-900">
+        <Image
+          src="/images/yard/ICE.jpg"
+          alt="Western Red and Incense Cedar lumber stacks at Indian Creek Exchange in Elgin, Oregon"
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-forest-900/95 via-forest-900/75 to-forest-900/35" />
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 w-full">
-          <motion.div
-            initial="hidden"
-            animate="visible"
-            variants={staggerContainer}
-            className="max-w-2xl"
-          >
-            <motion.div variants={fadeInUp} className="overflow-hidden">
-              <h1 className="font-[family-name:var(--font-heading)] text-5xl sm:text-6xl lg:text-7xl font-bold text-white leading-tight tracking-wide uppercase">
-                Premium Cedar
-                <span className="block h-20 text-amber-400 overflow-hidden relative">
-                  <motion.span
-                    key={currentWord}
-                    initial={{ y: "100%", opacity: 0 }}
-                    animate={{ y: "0%", opacity: 1 }}
-                    exit={{ y: "-100%", opacity: 0 }}
-                    transition={{ duration: 0.5, ease: "circOut" }}
-                    className="absolute"
-                  >
-                    {words[currentWord]}
-                  </motion.span>
-                </span>
-              </h1>
-            </motion.div>
-            <motion.p style={{ y: y2 }} variants={fadeInUp} className="mt-4 text-lg sm:text-xl text-white/90 leading-relaxed max-w-lg">
+        <div className="relative z-10 max-w-7xl mx-auto px-4 py-16 sm:py-20 w-full">
+          <div className="max-w-2xl">
+            <p className="inline-block text-amber-300 text-xs sm:text-sm font-bold uppercase tracking-[0.2em] mb-3">
+              Elgin, Oregon &bull; Direct Mill Supply Yard
+            </p>
+            <h1 className="font-[family-name:var(--font-heading)] text-5xl sm:text-6xl lg:text-7xl font-bold text-white leading-[1.08] tracking-wide uppercase">
+              Premium Cedar
+              <HeroKineticWord />
+            </h1>
+            <p className="mt-4 text-lg sm:text-xl text-white/95 leading-relaxed max-w-xl">
               Eastern Oregon&apos;s source for quality cedar. Fencing, decking,
-              siding, beams &mdash; mill-direct to your job site. No
-              middlemen, no markups.
-            </motion.p>
-            <motion.p variants={fadeInUp} className="mt-3 text-base text-amber-300 font-semibold max-w-lg">
-              Subdivision builders &amp; large contractors: there is no order too large &mdash; all cedar available at volume.
-            </motion.p>
-            <motion.div variants={fadeInUp} className="mt-6">
+              bevel lap siding, and heavy timbers &mdash; mill-direct to your
+              job site with no middlemen and no retail markups.
+            </p>
+            <p className="mt-3 text-base text-amber-300 font-semibold max-w-xl">
+              Subdivision builders &amp; large contractors: there is no order
+              too large &mdash; all cedar available at volume.
+            </p>
+            <div className="mt-6">
               <a
                 href="tel:+15418051190"
-                className="inline-flex items-center gap-2 text-white text-xl sm:text-2xl font-bold font-[family-name:var(--font-heading)] tracking-wide hover:text-amber-400 transition-colors"
+                className="inline-flex items-center gap-2.5 text-white text-xl sm:text-2xl font-bold font-[family-name:var(--font-heading)] tracking-wide hover:text-amber-300 transition-colors"
               >
-                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" /></svg>
+                <svg
+                  className="w-6 h-6 text-amber-400 shrink-0"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  aria-hidden="true"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z"
+                  />
+                </svg>
                 (541) 805-1190
               </a>
-            </motion.div>
-            <motion.div variants={fadeInUp} className="mt-6 flex flex-col sm:flex-row gap-4">
+            </div>
+            <div className="mt-6 flex flex-col sm:flex-row gap-4">
               <Link
                 href="/quote"
-                className="group relative overflow-hidden bg-amber-500 text-white px-8 py-4 rounded font-[family-name:var(--font-heading)] font-bold tracking-wider uppercase text-center transition-all hover:shadow-[0_0_20px_rgba(251,191,36,0.4)] block w-full sm:w-auto"
+                className="bg-amber-500 hover:bg-amber-400 text-forest-900 px-8 py-4 rounded font-[family-name:var(--font-heading)] font-bold tracking-wider uppercase text-center transition-all shadow-md hover:shadow-[0_0_20px_rgba(251,191,36,0.35)] block w-full sm:w-auto"
               >
-                <span className="relative z-10">Request a Quote</span>
-                <div className="absolute inset-0 h-full w-full bg-amber-400 transform scale-x-0 origin-left transition-transform duration-300 ease-out group-hover:scale-x-100"></div>
+                Request a Quote
               </Link>
               <Link
                 href="/specialty-orders"
-                className="border-2 border-amber-400/80 text-amber-300 hover:bg-amber-500 hover:text-white hover:border-amber-500 px-8 py-4 rounded font-[family-name:var(--font-heading)] font-bold tracking-wider uppercase text-center transition-colors block w-full sm:w-auto"
+                className="border-2 border-amber-400 text-amber-300 hover:bg-amber-400 hover:text-forest-900 px-8 py-4 rounded font-[family-name:var(--font-heading)] font-bold tracking-wider uppercase text-center transition-colors block w-full sm:w-auto"
               >
                 Bulk &amp; Specialty Orders
               </Link>
-            </motion.div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Trust bar */}
-      <section className="bg-forest-800 py-6 overflow-hidden relative z-20">
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-50px" }}
-          variants={staggerContainer}
-          className="max-w-7xl mx-auto px-4 grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6"
-        >
-          {trustSignals.map((signal) => (
-            <motion.div variants={fadeInUp} key={signal.label} className="text-center group">
-              <p className="text-amber-400 font-[family-name:var(--font-heading)] font-bold text-lg tracking-wide uppercase transition-transform group-hover:-translate-y-1">
-                {signal.label}
-              </p>
-              <p className="text-forest-200 text-sm mt-1">{signal.detail}</p>
-            </motion.div>
-          ))}
-        </motion.div>
-      </section>
-
-      {/* Value Props */}
-      <section className="bg-white py-16 border-b border-gray-100">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center divide-y md:divide-y-0 md:divide-x divide-gray-100">
-            <div className="pt-6 md:pt-0">
-              <div className="text-4xl lg:text-5xl font-bold font-[family-name:var(--font-heading)] text-amber-500 mb-2 uppercase tracking-wide">
-                Mill-Direct
-              </div>
-              <p className="text-gray-500 uppercase tracking-widest text-sm font-semibold">No Middlemen. No Markups.</p>
-            </div>
-            <div className="pt-6 md:pt-0" ref={productsRef}>
-              <div className="text-5xl lg:text-6xl font-bold font-[family-name:var(--font-heading)] text-charcoal mb-2">
-                {productsCount}<span className="text-amber-500">+</span>
-              </div>
-              <p className="text-gray-500 uppercase tracking-widest text-sm font-semibold">Cedar Products In-Stock</p>
-            </div>
-            <div className="pt-6 md:pt-0">
-              <div className="text-4xl lg:text-5xl font-bold font-[family-name:var(--font-heading)] text-amber-500 mb-2 uppercase tracking-wide">
-                Bulk Pricing
-              </div>
-              <p className="text-gray-500 uppercase tracking-widest text-sm font-semibold">Special Rates for Contractors</p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Two audiences */}
-      <section className="py-16 bg-offwhite overflow-hidden">
+      {/* Trust bar */}
+      <section className="bg-forest-800 py-6 relative z-20">
+        <div className="max-w-7xl mx-auto px-4 grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+          {trustSignals.map((signal) => (
+            <div key={signal.label} className="text-center group">
+              <p className="text-amber-400 font-[family-name:var(--font-heading)] font-bold text-lg tracking-wide uppercase transition-transform group-hover:-translate-y-0.5">
+                {signal.label}
+              </p>
+              <p className="text-forest-100 text-sm mt-1">{signal.detail}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Value Props */}
+      <section className="bg-white py-14 sm:py-16 border-b border-gray-100">
         <div className="max-w-7xl mx-auto px-4">
-          <motion.h2
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            variants={fadeInUp}
-            className="font-[family-name:var(--font-heading)] text-3xl sm:text-4xl font-bold text-charcoal text-center uppercase tracking-wide mb-12"
-          >
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center divide-y md:divide-y-0 md:divide-x divide-gray-200">
+            <div className="pt-6 md:pt-0">
+              <div className="text-4xl lg:text-5xl font-bold font-[family-name:var(--font-heading)] text-forest-800 mb-2 uppercase tracking-wide">
+                Mill-Direct
+              </div>
+              <p className="text-gray-600 uppercase tracking-widest text-sm font-semibold">
+                No Middlemen. No Markups.
+              </p>
+            </div>
+            <div className="pt-6 md:pt-0">
+              <AnimatedStat target={50} suffix="+" />
+              <p className="text-gray-600 uppercase tracking-widest text-sm font-semibold">
+                Cedar Products In-Stock
+              </p>
+            </div>
+            <div className="pt-6 md:pt-0">
+              <div className="text-4xl lg:text-5xl font-bold font-[family-name:var(--font-heading)] text-forest-800 mb-2 uppercase tracking-wide">
+                Bulk Pricing
+              </div>
+              <p className="text-gray-600 uppercase tracking-widest text-sm font-semibold">
+                Special Rates for Contractors
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Two audiences / Real Builds */}
+      <section className="py-16 bg-offwhite">
+        <div className="max-w-7xl mx-auto px-4">
+          <h2 className="font-[family-name:var(--font-heading)] text-3xl sm:text-4xl font-bold text-charcoal text-center uppercase tracking-wide mb-12">
             What Are You Building?
-          </motion.h2>
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
-            variants={staggerContainer}
-            className="grid md:grid-cols-2 gap-8"
-          >
+          </h2>
+          <div className="grid md:grid-cols-2 gap-8">
             {/* Ranchers / Local */}
-            <motion.div variants={fadeInUp} className="bg-white rounded-lg shadow-md overflow-hidden group hover:shadow-xl transition-shadow flex flex-col h-full">
-              <div className="relative h-64 shrink-0">
+            <div className="bg-white rounded-xl shadow-md overflow-hidden group hover:shadow-xl transition-shadow flex flex-col h-full border border-gray-100">
+              <div className="relative h-64 shrink-0 overflow-hidden">
                 <Image
                   src="/images/products/chicken-coop.jpg"
-                  alt="Cedar chicken coop built with Indian Creek Exchange lumber"
+                  alt="Cedar chicken coop built with mill-direct Indian Creek Exchange lumber"
                   fill
+                  sizes="(max-width: 768px) 100vw, 50vw"
                   className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-forest-900/70 to-transparent" />
-                <div className="absolute bottom-4 left-4 right-4">
-                  <h3 className="text-white font-[family-name:var(--font-heading)] text-2xl font-bold uppercase transition-transform transform group-hover:-translate-y-1">
-                    Ranch & Home Projects
+                <div className="absolute inset-0 bg-gradient-to-t from-forest-900/75 via-forest-900/20 to-transparent" />
+                <div className="absolute bottom-4 left-5 right-5">
+                  <h3 className="text-white font-[family-name:var(--font-heading)] text-2xl font-bold uppercase">
+                    Ranch &amp; Home Projects
                   </h3>
                 </div>
               </div>
               <div className="p-6 flex flex-col flex-grow">
                 <p className="text-charcoal leading-relaxed mb-4 flex-grow">
-                  Fencing, chicken coops, raised garden beds, benches, decks
+                  Fencing, chicken coops, raised garden beds, benches, and decks
                   &mdash; whatever you&apos;re building on your property.
                   Mill-direct pricing means you get quality cedar without the
                   retail chain markup.
                 </p>
-                <p className="text-forest-700 font-semibold text-sm mb-4">
-                  Special pricing on bulk orders for contractors and large projects.
+                <p className="text-forest-700 font-semibold text-sm mb-5">
+                  Special pricing on bulk orders for contractors and large
+                  projects.
                 </p>
                 <div>
                   <Link
-                    href="/quote"
+                    href="/quote?project=Cedar%20Fencing"
                     className="inline-block bg-forest-700 hover:bg-forest-800 text-white px-6 py-2.5 rounded font-bold text-sm uppercase tracking-wider transition-colors"
                   >
                     Get Your Quote
                   </Link>
                 </div>
               </div>
-            </motion.div>
+            </div>
 
             {/* Cabin owners */}
-            <motion.div variants={fadeInUp} className="bg-white rounded-lg shadow-md overflow-hidden group hover:shadow-xl transition-shadow flex flex-col h-full">
-              <div className="relative h-64 shrink-0">
+            <div className="bg-white rounded-xl shadow-md overflow-hidden group hover:shadow-xl transition-shadow flex flex-col h-full border border-gray-100">
+              <div className="relative h-64 shrink-0 overflow-hidden">
                 <Image
-                  src="/images/products/bluestain-pine-1.jpg"
-                  alt="Western Red Cedar Blue Stain Pine flooring and wall cladding"
+                  src="/images/products/bluestain-pine-2.jpg"
+                  alt="Blue stain pine interior wall cladding and flooring for Eastern Oregon cabins"
                   fill
+                  sizes="(max-width: 768px) 100vw, 50vw"
                   className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-forest-900/70 to-transparent" />
-                <div className="absolute bottom-4 left-4 right-4">
-                  <h3 className="text-white font-[family-name:var(--font-heading)] text-2xl font-bold uppercase transition-transform transform group-hover:-translate-y-1">
-                    Cabin Builds & Repairs
+                <div className="absolute inset-0 bg-gradient-to-t from-forest-900/75 via-forest-900/20 to-transparent" />
+                <div className="absolute bottom-4 left-5 right-5">
+                  <h3 className="text-white font-[family-name:var(--font-heading)] text-2xl font-bold uppercase">
+                    Cabin Builds &amp; Repairs
                   </h3>
                 </div>
               </div>
               <div className="p-6 flex flex-col flex-grow">
                 <p className="text-charcoal leading-relaxed mb-4 flex-grow">
-                  Building or repairing a cabin in the Wallowas? We carry
-                  beams, siding, framing, decking &mdash; everything you need.
-                  Large orders welcome.
+                  Building or repairing a cabin in the Wallowas? We carry heavy
+                  beams, bevel lap siding, blue stain pine paneling, Douglas Fir
+                  framing, and decking &mdash; everything you need in one stop.
                 </p>
-                <p className="text-forest-700 font-semibold text-sm mb-4">
-                  No need to drive to La Grande or beyond. The closest cedar
-                  supplier to the Wallowa Mountains is right here.
+                <p className="text-forest-700 font-semibold text-sm mb-5">
+                  The closest mill-direct cedar supplier to the Wallowa
+                  Mountains is right here in Elgin.
                 </p>
                 <div>
                   <Link
-                    href="/quote"
+                    href="/quote?project=Cabin%20Package"
                     className="inline-block bg-forest-700 hover:bg-forest-800 text-white px-6 py-2.5 rounded font-bold text-sm uppercase tracking-wider transition-colors"
                   >
                     Plan Your Build
                   </Link>
                 </div>
               </div>
-            </motion.div>
-          </motion.div>
+            </div>
+          </div>
         </div>
       </section>
 
       {/* Product categories */}
-      <section className="py-16 overflow-hidden">
+      <section className="py-16 bg-white">
         <div className="max-w-7xl mx-auto px-4">
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            variants={staggerContainer}
-          >
-            <motion.h2
-              variants={fadeInUp}
-              className="font-[family-name:var(--font-heading)] text-3xl sm:text-4xl font-bold text-charcoal text-center uppercase tracking-wide mb-4"
-            >
-              Our Products
-            </motion.h2>
-            <motion.p
-              variants={fadeInUp}
-              className="text-center text-gray-600 mb-12 max-w-2xl mx-auto"
-            >
-              Quality cedar and building materials, mill-direct to our yard in
-              Elgin, Oregon.
-            </motion.p>
-          </motion.div>
+          <h2 className="font-[family-name:var(--font-heading)] text-3xl sm:text-4xl font-bold text-charcoal text-center uppercase tracking-wide mb-4">
+            Our Products
+          </h2>
+          <p className="text-center text-gray-600 mb-12 max-w-2xl mx-auto">
+            Quality cedar, redwood, Red Grandis, and Douglas Fir building
+            materials stocked mill-direct at our yard in Elgin, Oregon.
+          </p>
 
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-50px" }}
-            variants={staggerContainer}
-            className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"
-          >
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {productCategories.map((cat) => (
-              <motion.div variants={fadeInUp} key={cat.name} className="h-full">
-                <Link
-                  href={cat.href}
-                  className="group bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 flex flex-col h-full"
-                >
-                  <div className="relative h-48 shrink-0 overflow-hidden">
-                    <Image
-                      src={cat.image}
-                      alt={cat.name}
-                      fill
-                      className="object-cover group-hover:scale-110 transition-transform duration-700 ease-in-out"
-                    />
-                  </div>
-                  <div className="p-5 flex flex-col flex-grow">
-                    <h3 className="font-[family-name:var(--font-heading)] text-lg font-bold text-charcoal uppercase tracking-wide group-hover:text-forest-700 transition-colors">
-                      {cat.name}
-                    </h3>
-                    <p className="text-gray-600 text-sm mt-1 flex-grow">{cat.description}</p>
-                  </div>
-                </Link>
-              </motion.div>
+              <Link
+                key={cat.name}
+                href={cat.href}
+                className="group bg-white rounded-xl shadow-md overflow-hidden hover:shadow-xl transition-all duration-300 hover:-translate-y-1 flex flex-col h-full border border-gray-100"
+              >
+                <div className="relative h-52 shrink-0 overflow-hidden bg-forest-900">
+                  <Image
+                    src={cat.image}
+                    alt={cat.alt}
+                    fill
+                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                    className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+                  />
+                </div>
+                <div className="p-5 flex flex-col flex-grow">
+                  <h3 className="font-[family-name:var(--font-heading)] text-xl font-bold text-charcoal uppercase tracking-wide group-hover:text-forest-700 transition-colors">
+                    {cat.name}
+                  </h3>
+                  <p className="text-gray-600 text-sm mt-1.5 flex-grow leading-relaxed">
+                    {cat.description}
+                  </p>
+                  <span className="mt-4 inline-flex items-center gap-1.5 text-forest-700 font-bold text-xs uppercase tracking-wider group-hover:text-amber-700 transition-colors">
+                    Browse Inventory
+                    <span aria-hidden="true">&rarr;</span>
+                  </span>
+                </div>
+              </Link>
             ))}
-          </motion.div>
+          </div>
+
+          <div className="mt-10 text-center">
+            <Link
+              href="/products"
+              className="inline-block bg-forest-700 hover:bg-forest-800 text-white px-8 py-3.5 rounded font-[family-name:var(--font-heading)] font-bold tracking-wider uppercase transition-colors"
+            >
+              View Full Product Catalog &amp; Yard Videos
+            </Link>
+          </div>
         </div>
       </section>
 
-      {/* Estimator CTA */}
-      <section className="py-16 bg-forest-700 relative overflow-hidden">
-        <div className="absolute inset-0 opacity-10 pointer-events-none" style={{ backgroundImage: "url('/images/yard/ICE-2.jpg')", backgroundSize: "cover", backgroundPosition: "center" }}></div>
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-          variants={staggerContainer}
-          className="relative z-10 max-w-7xl mx-auto px-4 text-center"
-        >
-          <motion.h2 variants={fadeInUp} className="font-[family-name:var(--font-heading)] text-3xl sm:text-4xl font-bold text-white uppercase tracking-wide mb-4">
+      {/* Estimator CTA Strip */}
+      <section className="py-16 bg-forest-800 relative overflow-hidden">
+        <Image
+          src="/images/yard/ICE-5.jpg"
+          alt=""
+          fill
+          sizes="100vw"
+          aria-hidden="true"
+          className="object-cover opacity-10 pointer-events-none"
+        />
+        <div className="relative z-10 max-w-7xl mx-auto px-4 text-center">
+          <h2 className="font-[family-name:var(--font-heading)] text-3xl sm:text-4xl font-bold text-white uppercase tracking-wide mb-4">
             Estimate Your Materials
-          </motion.h2>
-          <motion.p variants={fadeInUp} className="text-forest-100 text-lg mb-8 max-w-2xl mx-auto">
-            Use our free deck and fence calculators to figure out exactly what
-            you need. Then request a quote with one click.
-          </motion.p>
-          <motion.div variants={fadeInUp} className="flex flex-col sm:flex-row gap-4 justify-center">
+          </h2>
+          <p className="text-forest-100 text-lg mb-8 max-w-2xl mx-auto">
+            Use our free deck, fence, and siding calculators to get an instant
+            board count &mdash; then send your material list straight to our
+            yard for a mill-direct quote.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link
-              href="/estimators"
-              className="bg-amber-500 hover:bg-amber-600 text-white px-8 py-3.5 rounded font-[family-name:var(--font-heading)] font-bold tracking-wider uppercase transition-colors hover:scale-105 active:scale-95 duration-200 block w-full sm:w-auto"
+              href="/estimators?tab=deck"
+              className="bg-amber-500 hover:bg-amber-400 text-forest-900 px-8 py-3.5 rounded font-[family-name:var(--font-heading)] font-bold tracking-wider uppercase transition-all shadow-md hover:shadow-lg block w-full sm:w-auto"
             >
               Deck Estimator
             </Link>
             <Link
-              href="/estimators"
-              className="bg-white hover:bg-gray-100 text-forest-800 px-8 py-3.5 rounded font-[family-name:var(--font-heading)] font-bold tracking-wider uppercase transition-colors hover:scale-105 active:scale-95 duration-200 block w-full sm:w-auto"
+              href="/estimators?tab=fence"
+              className="bg-white hover:bg-offwhite text-forest-900 px-8 py-3.5 rounded font-[family-name:var(--font-heading)] font-bold tracking-wider uppercase transition-all shadow-md hover:shadow-lg block w-full sm:w-auto"
             >
               Fence Estimator
             </Link>
-          </motion.div>
-        </motion.div>
+            <Link
+              href="/estimators?tab=siding"
+              className="border-2 border-amber-400 text-amber-300 hover:bg-amber-400 hover:text-forest-900 px-8 py-3.5 rounded font-[family-name:var(--font-heading)] font-bold tracking-wider uppercase transition-colors block w-full sm:w-auto"
+            >
+              Siding Estimator
+            </Link>
+          </div>
+        </div>
       </section>
 
       {/* Supply chain story */}
-      <section className="py-16 bg-offwhite overflow-hidden">
+      <section className="py-16 bg-offwhite">
         <div className="max-w-7xl mx-auto px-4">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
-            <motion.div
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-              variants={staggerContainer}
-            >
-              <motion.h2 variants={fadeInUp} className="font-[family-name:var(--font-heading)] text-3xl sm:text-4xl font-bold text-charcoal uppercase tracking-wide mb-6">
+            <div>
+              <h2 className="font-[family-name:var(--font-heading)] text-3xl sm:text-4xl font-bold text-charcoal uppercase tracking-wide mb-6">
                 Why Our Prices Are Different
-              </motion.h2>
-              <motion.p variants={fadeInUp} className="text-charcoal leading-relaxed mb-4">
+              </h2>
+              <p className="text-charcoal leading-relaxed mb-4">
                 Indian Creek Exchange has partnered with Kennon Lumber right
                 here in Elgin to build a direct mill supply chain. The cedar in
-                our yard goes from the source to you &mdash; no distributors,
-                no wholesalers, no retail markups stacked on top of each other.
-              </motion.p>
-              <motion.p variants={fadeInUp} className="text-charcoal leading-relaxed mb-4">
+                our yard goes straight from the source to you &mdash; no
+                distributors, no wholesalers, and no stacked retail markups.
+              </p>
+              <p className="text-charcoal leading-relaxed mb-4">
                 Mill-direct pricing means what you pay reflects actual lumber
-                value &mdash; not a retail chain&apos;s margin. Special pricing
-                available on bulk orders for contractors and large projects.
-              </motion.p>
-              <motion.p variants={fadeInUp} className="text-charcoal leading-relaxed mb-6">
+                value &mdash; not a big-box chain&apos;s margin. Special volume
+                pricing is available on bulk orders for contractors, ranchers,
+                and subdivision builders.
+              </p>
+              <p className="text-charcoal leading-relaxed mb-6">
                 Indian Creek Exchange is the closest cedar supplier to the
                 Wallowa Mountains, and the most affordable one for hundreds of
                 miles.
-              </motion.p>
-              <motion.div variants={fadeInUp}>
+              </p>
+              <div className="flex flex-wrap gap-4">
                 <Link
                   href="/about"
-                  className="inline-block bg-forest-700 hover:bg-forest-800 text-white px-6 py-2.5 rounded font-bold text-sm uppercase tracking-wider transition-colors"
+                  className="inline-block bg-forest-700 hover:bg-forest-800 text-white px-6 py-3 rounded font-bold text-sm uppercase tracking-wider transition-colors"
                 >
                   Our Story
                 </Link>
-              </motion.div>
-            </motion.div>
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, ease: "easeOut" }}
-              className="relative h-80 lg:h-96 rounded-lg overflow-hidden shadow-xl"
-            >
+                <Link
+                  href="/gallery"
+                  className="inline-block border-2 border-forest-700 text-forest-800 hover:bg-forest-700 hover:text-white px-6 py-3 rounded font-bold text-sm uppercase tracking-wider transition-colors"
+                >
+                  Tour the Elgin Yard
+                </Link>
+              </div>
+            </div>
+            <div className="relative h-80 lg:h-96 rounded-xl overflow-hidden shadow-xl bg-forest-900">
               <Image
-                src="/images/yard/ICE-2.jpg"
-                alt="Lumber yard at Indian Creek Exchange"
+                src="/images/yard/ICE-10.jpg"
+                alt="Raw golden cedar timbers stacked mill-direct at Indian Creek Exchange in Elgin, Oregon"
                 fill
-                className="object-cover hover:scale-105 transition-transform duration-1000 ease-out"
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                className="object-cover hover:scale-105 transition-transform duration-700 ease-out"
               />
-            </motion.div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Regional Delivery Map Highlight */}
+      <section className="py-16 bg-white border-t border-gray-100">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="grid lg:grid-cols-12 gap-10 items-center">
+            <div className="lg:col-span-7">
+              <div className="rounded-2xl overflow-hidden shadow-lg border border-gray-200 bg-offwhite">
+                <Image
+                  src="/images/maps/service-area-map.webp"
+                  alt="Indian Creek Exchange regional cedar lumber delivery map serving Elgin, La Grande, Enterprise, Wallowas, Baker City, Pendleton, Walla Walla, and Tri-Cities"
+                  width={1600}
+                  height={900}
+                  sizes="(max-width: 1024px) 100vw, 58vw"
+                  className="w-full h-auto block"
+                />
+              </div>
+            </div>
+
+            <div className="lg:col-span-5">
+              <p className="text-amber-700 font-bold text-xs uppercase tracking-[0.2em] mb-2">
+                Eastern Oregon &amp; SE Washington
+              </p>
+              <h2 className="font-[family-name:var(--font-heading)] text-3xl sm:text-4xl font-bold text-charcoal uppercase tracking-wide mb-4">
+                Yard Pickup &amp; Regional Flatbed Delivery
+              </h2>
+              <p className="text-gray-700 leading-relaxed mb-6">
+                Pick up directly at our Elgin yard or schedule flatbed job-site
+                delivery across Northeast Oregon and Southeast Washington.
+                Explore delivery options and local pricing by area:
+              </p>
+
+              <div className="flex flex-wrap gap-2.5 mb-6">
+                {deliveryLocations.map((loc) => (
+                  <Link
+                    key={loc.href}
+                    href={loc.href}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-semibold bg-forest-50 text-forest-800 border border-forest-200 hover:bg-forest-700 hover:text-white hover:border-forest-700 transition-colors"
+                  >
+                    <span
+                      className="w-1.5 h-1.5 rounded-full bg-amber-500"
+                      aria-hidden="true"
+                    />
+                    {loc.name}
+                  </Link>
+                ))}
+              </div>
+
+              <div className="bg-offwhite rounded-xl p-4 border border-gray-200 text-sm text-charcoal space-y-1">
+                <p className="font-bold text-forest-900">
+                  810 Inkwood St, Elgin, OR 97827
+                </p>
+                <p className="text-gray-700">
+                  Mon&ndash;Fri 8:00 AM &ndash; 5:00 PM &bull; Sat 9:00 AM
+                  &ndash; 2:00 PM &bull; Sun Closed
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
       {/* Final CTA */}
       <section className="py-20 bg-wood-800 text-white text-center relative overflow-hidden">
-        <div className="absolute inset-0 opacity-10" style={{ background: "radial-gradient(circle, rgba(255,255,255,0.2) 0%, rgba(0,0,0,0) 70%)" }} />
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-          variants={staggerContainer}
-          className="relative z-10 max-w-3xl mx-auto px-4"
-        >
-          <motion.h2 variants={fadeInUp} className="font-[family-name:var(--font-heading)] text-3xl sm:text-4xl font-bold uppercase tracking-wide mb-4">
+        <div
+          className="absolute inset-0 opacity-15 pointer-events-none"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(255,255,255,0.22) 0%, rgba(0,0,0,0) 70%)",
+          }}
+        />
+        <div className="relative z-10 max-w-3xl mx-auto px-4">
+          <h2 className="font-[family-name:var(--font-heading)] text-3xl sm:text-4xl font-bold uppercase tracking-wide mb-4">
             Ready to Build?
-          </motion.h2>
-          <motion.p variants={fadeInUp} className="text-wood-200 text-lg mb-8">
-            Whether it&apos;s a fence, a deck, or an entire cabin &mdash; we
-            have the cedar and the price. Get a free, no-obligation quote today.
-          </motion.p>
-          <motion.div variants={fadeInUp} className="flex flex-col sm:flex-row gap-4 justify-center">
+          </h2>
+          <p className="text-wood-100 text-lg mb-8">
+            Whether it&apos;s a fence, a deck, bevel lap siding, or an entire
+            Wallowa cabin &mdash; we have the cedar and the mill-direct price.
+            Get a free, no-obligation quote today.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link
               href="/quote"
-              className="bg-amber-500 hover:bg-amber-600 text-white px-8 py-3.5 rounded font-[family-name:var(--font-heading)] font-bold tracking-wider uppercase transition-all duration-200 hover:shadow-lg hover:-translate-y-1 active:translate-y-0 block w-full sm:w-auto"
+              className="bg-amber-500 hover:bg-amber-400 text-forest-900 px-8 py-3.5 rounded font-[family-name:var(--font-heading)] font-bold tracking-wider uppercase transition-all shadow-md hover:shadow-lg block w-full sm:w-auto"
             >
               Request a Quote
             </Link>
             <a
               href="tel:+15418051190"
-              className="border-2 border-white text-white hover:bg-white hover:text-wood-800 px-8 py-3.5 rounded font-[family-name:var(--font-heading)] font-bold tracking-wider uppercase transition-all duration-200 hover:shadow-lg hover:-translate-y-1 active:translate-y-0 block w-full sm:w-auto"
+              className="border-2 border-white text-white hover:bg-white hover:text-wood-900 px-8 py-3.5 rounded font-[family-name:var(--font-heading)] font-bold tracking-wider uppercase transition-colors block w-full sm:w-auto"
             >
               Call (541) 805-1190
             </a>
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
       </section>
-
-      {/* Sticky mobile CTA bar */}
-      <StickyMobileCTA />
     </>
   );
 }

@@ -1,100 +1,281 @@
 import { Resend } from "resend";
 import { NextResponse } from "next/server";
-import { sanitize, isBotSubmission, rateLimit, clientIp } from "@/lib/form-security";
+import {
+  isBotSubmission,
+  isRateLimited,
+  isValidEmail,
+  isValidPhone,
+  parseJsonBody,
+  sanitizeHeader,
+  sanitizeHtml,
+  sanitizePlainText,
+  verifyRequestOrigin,
+} from "@/lib/form-security";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+const DEFAULT_SPECIALTY_RECIPIENTS = [
+  "mike@unityforest.com",
+  "jason@unityforest.com",
+  "ryan@unityforest.com",
+];
 
-export async function POST(req: Request) {
+function getResend(): Resend | null {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  if (!apiKey) return null;
+  return new Resend(apiKey);
+}
+
+function getSpecialtyRecipients(): string[] {
+  const override = process.env.SPECIALTY_RECIPIENTS;
+  if (!override) return DEFAULT_SPECIALTY_RECIPIENTS;
+  const parsed = override
+    .split(",")
+    .map((addr) => addr.trim())
+    .filter((addr) => isValidEmail(addr));
+  return parsed.length > 0 ? parsed : DEFAULT_SPECIALTY_RECIPIENTS;
+}
+
+export async function POST(request: Request) {
   try {
-    const body = await req.json();
+    if (!verifyRequestOrigin(request)) {
+      return NextResponse.json(
+        { error: "Invalid request origin or content type." },
+        { status: 403 }
+      );
+    }
 
-    // Silently accept bot submissions so no conversion fires and no email sends.
+    const parsed = await parseJsonBody(request, 16384);
+    if (!parsed.ok) {
+      return NextResponse.json(
+        { error: parsed.error },
+        { status: parsed.status }
+      );
+    }
+
+    const body = parsed.data;
+
+    // Silently accept bot submissions before rate limiting so no conversion fires and no email sends.
     if (isBotSubmission(body)) {
-      return NextResponse.json({ success: true });
+      return NextResponse.json({ success: true, ignored: true });
     }
 
-    if (!rateLimit(clientIp(req))) {
-      return NextResponse.json(
-        { error: "Too many requests. Please call us at (541) 805-1190." },
-        { status: 429 }
-      );
-    }
-
-    // Escape every field -- these are interpolated into an HTML email below.
-    const name = sanitize(body.name, 100);
-    const company = sanitize(body.company, 150);
-    const phone = sanitize(body.phone, 30);
-    const email = sanitize(body.email, 100);
-    const projectType = sanitize(body.projectType, 100);
-    const species = sanitize(body.species, 150);
-    const quantity = sanitize(body.quantity, 100);
-    const delivery = sanitize(body.delivery, 200);
-    const timeline = sanitize(body.timeline, 100);
-    const notes = sanitize(body.notes, 2000);
-
-    if (!name || !phone || !projectType) {
-      return NextResponse.json(
-        { error: "Name, phone, and project type are required." },
-        { status: 400 }
-      );
-    }
-
-    if (phone.replace(/\D/g, "").length < 7) {
-      return NextResponse.json(
-        { error: "Please provide a valid phone number." },
-        { status: 400 }
-      );
-    }
-
+    // Validate raw inputs BEFORE HTML escaping
+    const rawName = typeof body.name === "string" ? body.name.trim() : "";
+    const rawPhone = typeof body.phone === "string" ? body.phone.trim() : "";
     const rawEmail = typeof body.email === "string" ? body.email.trim() : "";
-    if (rawEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail)) {
+    const rawProjectType =
+      typeof body.projectType === "string" ? body.projectType.trim() : "";
+    const rawDelivery =
+      typeof body.delivery === "string" ? body.delivery.trim() : "";
+
+    if (!rawName || !rawPhone || !rawProjectType || !rawDelivery) {
+      return NextResponse.json(
+        {
+          error:
+            "Name, phone, project type, and delivery location are required.",
+        },
+        { status: 400 }
+      );
+    }
+
+    if (!isValidPhone(rawPhone)) {
+      return NextResponse.json(
+        { error: "Please provide a valid 10-digit phone number." },
+        { status: 400 }
+      );
+    }
+
+    if (rawEmail && !isValidEmail(rawEmail)) {
       return NextResponse.json(
         { error: "Please provide a valid email address." },
         { status: 400 }
       );
     }
 
-    const { error } = await resend.emails.send({
+    if (isRateLimited(request)) {
+      return NextResponse.json(
+        {
+          error:
+            "Too many requests. Please call our Elgin yard directly at (541) 805-1190.",
+        },
+        { status: 429 }
+      );
+    }
+
+    const resend = getResend();
+    if (!resend) {
+      console.error("Specialty route error: RESEND_API_KEY is not configured.");
+      return NextResponse.json(
+        {
+          error:
+            "Order email service is temporarily unavailable. Please call us at (541) 805-1190.",
+        },
+        { status: 500 }
+      );
+    }
+
+    // Header-safe values (no HTML entities)
+    const subjectName = sanitizeHeader(body.name, 80);
+    const subjectCompany = sanitizeHeader(body.company, 80);
+    const subjectProject = sanitizeHeader(body.projectType, 80);
+
+    // HTML-escaped values
+    const nameHtml = sanitizeHtml(body.name, 100);
+    const companyHtml = sanitizeHtml(body.company, 150);
+    const phoneHtml = sanitizeHtml(body.phone, 35);
+    const emailHtml = sanitizeHtml(body.email, 254);
+    const projectTypeHtml = sanitizeHtml(body.projectType, 100);
+    const speciesHtml = sanitizeHtml(body.species, 150);
+    const quantityHtml = sanitizeHtml(body.quantity, 100);
+    const deliveryHtml = sanitizeHtml(body.delivery, 200);
+    const timelineHtml = sanitizeHtml(body.timeline, 100);
+    const notesHtml = sanitizeHtml(body.notes, 2000);
+
+    const utmSourceHtml = sanitizeHtml(body.utm_source, 100);
+    const utmMediumHtml = sanitizeHtml(body.utm_medium, 100);
+    const utmCampaignHtml = sanitizeHtml(body.utm_campaign, 200);
+    const utmTermHtml = sanitizeHtml(body.utm_term, 200);
+    const utmContentHtml = sanitizeHtml(body.utm_content, 200);
+    const gclidHtml = sanitizeHtml(body.gclid, 200);
+    const landingPageHtml = sanitizeHtml(body.landing_page, 300);
+
+    const hasTracking = Boolean(
+      utmSourceHtml ||
+        utmMediumHtml ||
+        utmCampaignHtml ||
+        utmTermHtml ||
+        utmContentHtml ||
+        gclidHtml ||
+        landingPageHtml
+    );
+
+    // Plain-text fallback values
+    const nameText = sanitizePlainText(body.name, 100);
+    const companyText =
+      sanitizePlainText(body.company, 150) || "Not provided";
+    const phoneText = sanitizePlainText(body.phone, 35);
+    const emailText = sanitizePlainText(body.email, 254) || "Not provided";
+    const projectTypeText = sanitizePlainText(body.projectType, 100);
+    const speciesText =
+      sanitizePlainText(body.species, 150) || "Not specified";
+    const quantityText =
+      sanitizePlainText(body.quantity, 100) || "Not specified";
+    const deliveryText = sanitizePlainText(body.delivery, 200);
+    const timelineText =
+      sanitizePlainText(body.timeline, 100) || "Not specified";
+    const notesText = sanitizePlainText(body.notes, 2000);
+
+    const attributionLines = [
+      sanitizePlainText(body.utm_source, 100)
+        ? `Source: ${sanitizePlainText(body.utm_source, 100)}`
+        : "",
+      sanitizePlainText(body.utm_medium, 100)
+        ? `Medium: ${sanitizePlainText(body.utm_medium, 100)}`
+        : "",
+      sanitizePlainText(body.utm_campaign, 200)
+        ? `Campaign: ${sanitizePlainText(body.utm_campaign, 200)}`
+        : "",
+      sanitizePlainText(body.utm_term, 200)
+        ? `Keyword: ${sanitizePlainText(body.utm_term, 200)}`
+        : "",
+      sanitizePlainText(body.utm_content, 200)
+        ? `Ad: ${sanitizePlainText(body.utm_content, 200)}`
+        : "",
+      sanitizePlainText(body.gclid, 200)
+        ? `Google Click ID: ${sanitizePlainText(body.gclid, 200)}`
+        : "",
+      sanitizePlainText(body.landing_page, 300)
+        ? `Landing Page: ${sanitizePlainText(body.landing_page, 300)}`
+        : "",
+    ].filter(Boolean);
+
+    const plainTextBody = [
+      "SPECIALTY / BULK ORDER INQUIRY - Indian Creek Exchange",
+      "------------------------------------------------------",
+      `Contact Name: ${nameText}`,
+      `Company: ${companyText}`,
+      `Phone: ${phoneText}`,
+      `Email: ${emailText}`,
+      `Project Type: ${projectTypeText}`,
+      `Species / Material: ${speciesText}`,
+      `Est. Quantity: ${quantityText}`,
+      `Delivery Location: ${deliveryText}`,
+      `Timeline: ${timelineText}`,
+      ...(notesText ? ["", "Additional Notes:", notesText] : []),
+      ...(attributionLines.length > 0
+        ? ["", "Ad & Session Attribution:", ...attributionLines]
+        : []),
+    ].join("\n");
+
+    const { data, error } = await resend.emails.send({
       from: "Indian Creek Exchange <specialty@indian-creek-exchange.com>",
-      to: ["mike@unityforest.com", "jason@unityforest.com", "ryan@unityforest.com"],
+      to: getSpecialtyRecipients(),
       replyTo: rawEmail || undefined,
-      subject: `Specialty/Bulk Order — ${company || name} — ${projectType}`,
+      subject: `Specialty/Bulk Order: ${subjectCompany || subjectName} - ${subjectProject}`,
+      text: plainTextBody,
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
           <div style="background: #1a3a2a; padding: 24px; border-radius: 8px 8px 0 0;">
             <h1 style="color: #f59e0b; margin: 0; font-size: 22px; text-transform: uppercase; letter-spacing: 2px;">Specialty / Bulk Order Inquiry</h1>
-            <p style="color: #a7c4b5; margin: 8px 0 0; font-size: 14px;">Indian Creek Exchange -- indian-creek-exchange.com</p>
+            <p style="color: #a7c4b5; margin: 8px 0 0; font-size: 14px;">Indian Creek Exchange &mdash; www.indian-creek-exchange.com</p>
           </div>
           <div style="background: #ffffff; padding: 32px; border: 1px solid #e5e7eb; border-top: none; border-radius: 0 0 8px 8px;">
             <table style="width: 100%; border-collapse: collapse;">
-              <tr><td style="padding: 10px 0; border-bottom: 1px solid #f3f4f6; font-weight: bold; color: #374151; width: 160px;">Contact Name</td><td style="padding: 10px 0; border-bottom: 1px solid #f3f4f6; color: #111827;">${name}</td></tr>
-              <tr><td style="padding: 10px 0; border-bottom: 1px solid #f3f4f6; font-weight: bold; color: #374151;">Company</td><td style="padding: 10px 0; border-bottom: 1px solid #f3f4f6; color: #111827;">${company || "Not provided"}</td></tr>
-              <tr><td style="padding: 10px 0; border-bottom: 1px solid #f3f4f6; font-weight: bold; color: #374151;">Phone</td><td style="padding: 10px 0; border-bottom: 1px solid #f3f4f6; color: #111827;">${phone}</td></tr>
-              <tr><td style="padding: 10px 0; border-bottom: 1px solid #f3f4f6; font-weight: bold; color: #374151;">Email</td><td style="padding: 10px 0; border-bottom: 1px solid #f3f4f6; color: #111827;">${email || "Not provided"}</td></tr>
-              <tr><td style="padding: 10px 0; border-bottom: 1px solid #f3f4f6; font-weight: bold; color: #374151;">Project Type</td><td style="padding: 10px 0; border-bottom: 1px solid #f3f4f6; color: #111827;">${projectType}</td></tr>
-              <tr><td style="padding: 10px 0; border-bottom: 1px solid #f3f4f6; font-weight: bold; color: #374151;">Species / Material</td><td style="padding: 10px 0; border-bottom: 1px solid #f3f4f6; color: #111827;">${species || "Not specified"}</td></tr>
-              <tr><td style="padding: 10px 0; border-bottom: 1px solid #f3f4f6; font-weight: bold; color: #374151;">Est. Quantity</td><td style="padding: 10px 0; border-bottom: 1px solid #f3f4f6; color: #111827;">${quantity || "Not specified"}</td></tr>
-              <tr><td style="padding: 10px 0; border-bottom: 1px solid #f3f4f6; font-weight: bold; color: #374151;">Delivery Location</td><td style="padding: 10px 0; border-bottom: 1px solid #f3f4f6; color: #111827;">${delivery || "Not provided"}</td></tr>
-              <tr><td style="padding: 10px 0; border-bottom: 1px solid #f3f4f6; font-weight: bold; color: #374151;">Timeline</td><td style="padding: 10px 0; border-bottom: 1px solid #f3f4f6; color: #111827;">${timeline || "Not specified"}</td></tr>
+              <tr><td style="padding: 10px 0; border-bottom: 1px solid #f3f4f6; font-weight: bold; color: #374151; width: 160px;">Contact Name</td><td style="padding: 10px 0; border-bottom: 1px solid #f3f4f6; color: #111827;">${nameHtml}</td></tr>
+              <tr><td style="padding: 10px 0; border-bottom: 1px solid #f3f4f6; font-weight: bold; color: #374151;">Company</td><td style="padding: 10px 0; border-bottom: 1px solid #f3f4f6; color: #111827;">${companyHtml || "Not provided"}</td></tr>
+              <tr><td style="padding: 10px 0; border-bottom: 1px solid #f3f4f6; font-weight: bold; color: #374151;">Phone</td><td style="padding: 10px 0; border-bottom: 1px solid #f3f4f6; color: #111827;">${phoneHtml}</td></tr>
+              <tr><td style="padding: 10px 0; border-bottom: 1px solid #f3f4f6; font-weight: bold; color: #374151;">Email</td><td style="padding: 10px 0; border-bottom: 1px solid #f3f4f6; color: #111827;">${emailHtml || "Not provided"}</td></tr>
+              <tr><td style="padding: 10px 0; border-bottom: 1px solid #f3f4f6; font-weight: bold; color: #374151;">Project Type</td><td style="padding: 10px 0; border-bottom: 1px solid #f3f4f6; color: #111827;">${projectTypeHtml}</td></tr>
+              <tr><td style="padding: 10px 0; border-bottom: 1px solid #f3f4f6; font-weight: bold; color: #374151;">Species / Material</td><td style="padding: 10px 0; border-bottom: 1px solid #f3f4f6; color: #111827;">${speciesHtml || "Not specified"}</td></tr>
+              <tr><td style="padding: 10px 0; border-bottom: 1px solid #f3f4f6; font-weight: bold; color: #374151;">Est. Quantity</td><td style="padding: 10px 0; border-bottom: 1px solid #f3f4f6; color: #111827;">${quantityHtml || "Not specified"}</td></tr>
+              <tr><td style="padding: 10px 0; border-bottom: 1px solid #f3f4f6; font-weight: bold; color: #374151;">Delivery Location</td><td style="padding: 10px 0; border-bottom: 1px solid #f3f4f6; color: #111827;">${deliveryHtml}</td></tr>
+              <tr><td style="padding: 10px 0; border-bottom: 1px solid #f3f4f6; font-weight: bold; color: #374151;">Timeline</td><td style="padding: 10px 0; border-bottom: 1px solid #f3f4f6; color: #111827;">${timelineHtml || "Not specified"}</td></tr>
             </table>
-            ${notes ? `
+            ${
+              hasTracking
+                ? `
+            <div style="margin-top: 20px; padding: 12px 16px; background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 6px; font-size: 12px; color: #0369a1;">
+              <strong>Ad &amp; Session Attribution:</strong><br/>
+              ${utmSourceHtml ? `Source: ${utmSourceHtml}<br/>` : ""}
+              ${utmMediumHtml ? `Medium: ${utmMediumHtml}<br/>` : ""}
+              ${utmCampaignHtml ? `Campaign: ${utmCampaignHtml}<br/>` : ""}
+              ${utmTermHtml ? `Keyword: ${utmTermHtml}<br/>` : ""}
+              ${utmContentHtml ? `Ad: ${utmContentHtml}<br/>` : ""}
+              ${gclidHtml ? `Google Click ID: ${gclidHtml}<br/>` : ""}
+              ${landingPageHtml ? `Landing Page: ${landingPageHtml}` : ""}
+            </div>`
+                : ""
+            }
+            ${
+              notesHtml
+                ? `
             <div style="margin-top: 24px;">
               <p style="font-weight: bold; color: #374151; margin-bottom: 8px;">Additional Notes:</p>
-              <p style="color: #111827; background: #f9fafb; padding: 16px; border-radius: 6px; border: 1px solid #e5e7eb; line-height: 1.6; white-space: pre-wrap;">${notes}</p>
-            </div>` : ""}
+              <p style="color: #111827; background: #f9fafb; padding: 16px; border-radius: 6px; border: 1px solid #e5e7eb; line-height: 1.6; white-space: pre-wrap;">${notesHtml}</p>
+            </div>`
+                : ""
+            }
           </div>
         </div>
       `,
     });
 
-    if (error) {
-      console.error("Resend error:", error);
-      return NextResponse.json({ error: "Failed to send email" }, { status: 500 });
+    if (error || !data?.id) {
+      console.error("Resend error:", error ?? "No message ID returned");
+      return NextResponse.json(
+        {
+          error:
+            "Failed to send specialty order inquiry. Please call us at (541) 805-1190.",
+        },
+        { status: 500 }
+      );
     }
 
     return NextResponse.json({ success: true });
   } catch (err) {
     console.error("Specialty route error:", err);
-    return NextResponse.json({ error: "Server error" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Server error. Please call us at (541) 805-1190." },
+      { status: 500 }
+    );
   }
 }

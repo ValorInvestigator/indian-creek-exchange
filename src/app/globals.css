@@ -37,18 +37,25 @@
   --color-charcoal: #2d2d2d;
   --color-offwhite: #f7f5f0;
 
-  --font-heading: "Oswald", sans-serif;
-  --font-body: "Inter", sans-serif;
+  --font-heading: var(--font-oswald), sans-serif;
+  --font-body: var(--font-inter), sans-serif;
 }
 
-body {
-  background: #ffffff;
-  color: #2d2d2d;
-  font-family: var(--font-body);
-}
+@layer base {
+  body {
+    background-color: var(--color-offwhite);
+    color: var(--color-charcoal);
+    font-family: var(--font-body);
+  }
 
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-heading);
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-heading);
+  }
 }
 
 /* Hide scrollbar for Chrome, Safari and Opera */
@@ -58,6 +65,38 @@ h1, h2, h3, h4, h5, h6 {
 
 /* Hide scrollbar for IE, Edge and Firefox */
 .hide-scrollbar {
-  -ms-overflow-style: none;  /* IE and Edge */
-  scrollbar-width: none;  /* Firefox */
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media print {
+  header,
+  footer,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  main {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  table,
+  tr,
+  .print-avoid-break {
+    break-inside: avoid;
+  }
 }
